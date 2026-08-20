@@ -1,0 +1,898 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>210格棋盤遊戲 - Phase 2</title>
+  <style>
+    :root{
+      --bg:#ffffff;
+      --panel:#ffffff;
+      --panel2:#f8fafc;
+      --text:#334155;
+      --muted:#64748b;
+      --line:#cbd5e1;
+      --accent:#7dd3fc;
+      --ok:#86efac;
+      --warn:#fde68a;
+      --danger:#fca5a5;
+
+      /* 五個區域的淡色底 */
+      --zone1:#f0fdf4;
+      --zone2:#ecfeff;
+      --zone3:#eff6ff;
+      --zone4:#f5f3ff;
+      --zone5:#fdf2f8;
+
+      /* 特殊格淡色 */
+      --chance:#ff5a5f;
+      --destiny:#3b82f6;
+      --special:#ffd54f;
+      --start-end:#e7d3bd;
+
+      --cell:64px;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif}
+    button,input,select{font:inherit}
+    button{cursor:pointer}
+    .app{max-width:1500px;margin:0 auto;padding:16px}
+    .hidden{display:none!important}
+
+    .panel{
+      background:var(--panel);
+      border:1px solid var(--line);
+      border-radius:16px;
+      padding:16px;
+      box-shadow:0 10px 28px rgba(15,23,42,.08);
+    }
+    h1,h2,h3,p{margin-top:0}
+    .sub{color:var(--muted);line-height:1.6}
+    .setup{max-width:760px;margin:32px auto}
+    .field{display:grid;gap:8px;margin:14px 0}
+    label{font-weight:700}
+    input,select{
+      width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--line);
+      background:#ffffff;color:var(--text);outline:none;
+    }
+    input:focus,select:focus{border-color:var(--accent)}
+    input[type="color"]{
+      width:100%;
+      min-width:88px;
+      height:48px;
+      padding:4px;
+      border:1px solid var(--line);
+      border-radius:10px;
+      background:#ffffff;
+      cursor:pointer;
+    }
+    input[type="color"]::-webkit-color-swatch-wrapper{padding:0}
+    input[type="color"]::-webkit-color-swatch{border:0;border-radius:7px}
+    input[type="color"]::-moz-color-swatch{border:0;border-radius:7px}
+    .players-config{display:grid;gap:10px;margin:16px 0}
+    .player-config{
+      display:grid;grid-template-columns:1fr 160px;gap:10px;padding:12px;
+      border:1px solid var(--line);border-radius:12px;background:#f8fafc;
+    }
+    .primary{
+      border:0;border-radius:12px;padding:13px 18px;background:var(--accent);color:#0c4a6e;font-weight:900;
+    }
+    .secondary{
+      border:1px solid var(--line);border-radius:12px;padding:11px 16px;background:#ffffff;color:var(--text);font-weight:800;
+    }
+
+    .game-layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px}
+    .board-shell{min-width:0}
+    .board-header{
+      display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px;
+    }
+    .route-mark{
+      padding:10px 12px;border:1px dashed var(--line);border-radius:12px;color:var(--muted);
+    }
+    .board-scroll{
+      overflow:auto;max-height:calc(100vh - 170px);border:1px solid var(--line);
+      border-radius:14px;background:#ffffff;padding:12px;scroll-behavior:smooth;
+    }
+    .board{
+      display:grid;
+      grid-template-columns:repeat(14,var(--cell));
+      grid-template-rows:repeat(17,var(--cell));
+      gap:6px;
+      width:max-content;
+      min-width:max-content;
+    }
+    .cell{
+      position:relative;border:1px solid #cbd5e1;border-radius:10px;
+      display:flex;align-items:flex-start;justify-content:flex-start;
+      padding:6px;overflow:hidden;
+      color:#334155;
+    }
+    .cell .n{font-size:12px;color:#475569;font-weight:800}
+    .cell .tile-type{
+      position:absolute;
+      inset:0;
+      display:grid;
+      place-items:center;
+      padding:12px 4px 4px;
+      pointer-events:none;
+      text-align:center;
+      line-height:1.15;
+      font-size:12px;
+      font-weight:900;
+      color:#475569;
+    }
+    .start-cell,.end-cell{
+      align-items:center;justify-content:center;text-align:center;font-weight:900;border-width:2px;
+    }
+    .start-cell,.end-cell{background:var(--start-end);border-color:#b9936c;color:#5f4633}
+    .start-cell .label,.end-cell .label{font-size:14px;line-height:1.15}
+    .zone-1{background:var(--zone1)}
+    .zone-2{background:var(--zone2)}
+    .zone-3{background:var(--zone3)}
+    .zone-4{background:var(--zone4)}
+    .zone-5{background:var(--zone5)}
+
+        .chance-cell{
+      background:var(--chance)!important;
+      border-color:#e11d48;
+      color:#ffffff;
+    }
+    .destiny-cell{
+      background:var(--destiny)!important;
+      border-color:#1d4ed8;
+      color:#ffffff;
+    }
+    .special-cell{
+      background:var(--special)!important;
+      border-color:#eab308;
+      color:#5b4300;
+    }
+    .chance-cell .n,.destiny-cell .n{color:#ffffff}
+    .special-cell .n{color:#6b4f00}
+    .chance-cell .tile-type,.destiny-cell .tile-type{color:#ffffff}
+    .special-cell .tile-type{color:#5b4300}
+    .tokens{
+      position:absolute;left:4px;right:4px;bottom:4px;display:flex;gap:3px;flex-wrap:wrap;
+    }
+    .token{
+      width:18px;height:18px;border-radius:50%;border:2px solid white;
+      display:grid;place-items:center;font-size:9px;font-weight:900;color:white;
+      box-shadow:0 2px 5px rgba(0,0,0,.35);
+    }
+
+    .sidebar{display:grid;gap:12px;align-content:start}
+    .turn-card{text-align:center}
+    .turn-name{font-size:24px;font-weight:900;margin:6px 0}
+    .dice{
+      width:112px;height:112px;margin:14px auto;border-radius:22px;
+      background:#ffffff;color:#334155;display:grid;place-items:center;font-size:52px;font-weight:900;
+      box-shadow:0 12px 28px rgba(0,0,0,.3);
+    }
+    .roll{
+      width:100%;min-height:56px;border:0;border-radius:14px;background:var(--ok);
+      color:#14532d;font-size:18px;font-weight:900;
+    }
+    .roll:disabled{opacity:.55;cursor:not-allowed}
+    .status{margin-top:12px;color:#475569;min-height:48px;line-height:1.5}
+    .player-list{display:grid;gap:8px}
+    .player-card{
+      padding:10px;border-radius:12px;border:1px solid var(--line);background:#f8fafc;
+    }
+    .player-card.active{outline:2px solid var(--accent)}
+    .player-top{display:flex;justify-content:space-between;gap:8px;font-weight:800}
+    .dot{width:13px;height:13px;border-radius:50%;display:inline-block;vertical-align:-1px;margin-right:6px}
+    .meta{font-size:13px;color:var(--muted);margin-top:5px}
+    .legend{font-size:13px;color:var(--muted);line-height:1.7}
+    .end-marker{font-weight:900;color:#8b5e3c}
+
+    .game-over-overlay{
+      position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:18px;
+      background:rgba(15,23,42,.48);
+    }
+    .game-over-card{
+      width:min(92vw,520px);background:#fff;border:1px solid var(--line);
+      border-radius:20px;padding:24px;text-align:center;
+      box-shadow:0 24px 70px rgba(15,23,42,.25);
+    }
+    .game-over-icon{font-size:54px;line-height:1;margin-bottom:10px}
+    .game-over-title{font-size:30px;font-weight:950;margin-bottom:8px;color:#334155}
+    .game-over-message{line-height:1.7;color:#475569;margin-bottom:18px}
+    .game-over-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .danger-badge{
+      display:inline-block;padding:2px 8px;border-radius:999px;
+      background:#fee2e2;color:#b91c1c;font-weight:900;
+    }
+    .winner-badge{
+      display:inline-block;padding:2px 8px;border-radius:999px;
+      background:#dcfce7;color:#166534;font-weight:900;
+    }
+    .debug-tools summary{cursor:pointer;font-weight:900;color:#475569}
+    .debug-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+    .debug-grid button,.debug-grid select{
+      min-height:42px;border-radius:10px;border:1px solid var(--line);
+      background:#fff;color:#334155;padding:8px;
+    }
+    .failure-count{font-weight:900;color:#b45309}
+
+    @media (max-width:900px){
+      :root{--cell:60px}
+      .app{padding:10px}
+      .game-layout{grid-template-columns:1fr}
+      .sidebar{grid-row:1}
+      .board-shell{grid-row:2}
+      .board-scroll{max-height:58vh}
+      .turn-card{
+        position:sticky;top:0;z-index:5;
+      }
+      .dice{width:82px;height:82px;font-size:40px;margin:8px auto}
+      .roll{min-height:52px}
+    }
+    @media (max-width:520px){
+      .player-config{grid-template-columns:1fr}
+      .panel{border-radius:12px;padding:12px}
+      .turn-name{font-size:20px}
+      .game-over-actions{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section id="setupScreen" class="setup panel">
+      <h1>210格棋盤遊戲</h1>
+      <p class="sub">
+        Phase 2：加入正式終點規則、超過終點回起點、失敗次數與遊戲結束判定。事件與特殊格效果仍留待後續階段。
+        事件、機會、命運、特殊格與正式勝負規則會在後續階段加入。
+      </p>
+
+      <div class="field">
+        <label for="playerCount">玩家人數</label>
+        <select id="playerCount">
+          <option value="2">2 人</option>
+          <option value="3">3 人</option>
+          <option value="4">4 人</option>
+        </select>
+      </div>
+
+      <div id="playersConfig" class="players-config"></div>
+
+      <button id="startBtn" class="primary" type="button">建立棋盤並開始測試</button>
+    </section>
+
+    <section id="gameScreen" class="hidden">
+      <div class="game-layout">
+        <section class="board-shell panel">
+          <div class="board-header">
+            <div>
+              <h2 style="margin-bottom:4px">起點 + 210 格蛇形棋盤 + 終點</h2>
+              <div class="sub">遊戲格維持 14 欄 × 15 列；起點位於第 1 格正上方，終點位於第 210 格正下方。</div>
+            </div>
+            <div class="route-mark">
+              起點：0　→　遊戲格：1～210　→　<span class="end-marker">終點：211</span>
+            </div>
+          </div>
+          <div id="boardScroll" class="board-scroll">
+            <div id="board" class="board" aria-label="210格棋盤"></div>
+          </div>
+        </section>
+
+        <aside class="sidebar">
+          <section class="panel turn-card">
+            <div class="sub">目前回合</div>
+            <div id="turnName" class="turn-name">—</div>
+            <div id="dice" class="dice">?</div>
+            <button id="rollBtn" class="roll" type="button">🎲 擲骰子</button>
+            <div id="status" class="status">準備開始。</div>
+          </section>
+
+          <section class="panel">
+            <h3>玩家狀態</h3>
+            <div id="playerList" class="player-list"></div>
+          </section>
+
+          <section class="panel legend">
+            <strong>Phase 2 規則</strong><br>
+            精準抵達終點 211：該玩家立即獲勝。<br>
+            超過 211：回到起點，失敗次數 +1。<br>
+            回到起點後仍為「已進場」，不必重新擲到 6。<br>
+            任一玩家失敗次數達 5：該玩家失敗，其餘玩家共同獲勝。<br><br>
+            <strong>尚未啟用</strong><br>
+            普通、機會、命運與特殊步驟格目前僅顯示外觀，不執行事件效果。
+          </section>
+
+          <details class="panel debug-tools">
+            <summary>Phase 2 開發測試工具</summary>
+            <div class="legend" style="margin-top:8px">只用來快速測試終點規則，正式發布前可移除。</div>
+            <div class="debug-grid">
+              <button id="debugEnterBtn" type="button">目前玩家直接進場</button>
+              <button id="debugNearEndBtn" type="button">目前玩家移到208</button>
+              <button id="debugFourFailsBtn" type="button">失敗次數設為4</button>
+              <select id="debugForcedDice" aria-label="強制下一次骰子">
+                <option value="">骰子：隨機</option>
+                <option value="1">強制骰 1</option>
+                <option value="2">強制骰 2</option>
+                <option value="3">強制骰 3</option>
+                <option value="4">強制骰 4</option>
+                <option value="5">強制骰 5</option>
+                <option value="6">強制骰 6</option>
+              </select>
+            </div>
+          </details>
+
+          <button id="resetBtn" class="secondary" type="button">回到設定畫面</button>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <section id="gameOverOverlay" class="game-over-overlay hidden" aria-modal="true" role="dialog">
+    <div class="game-over-card">
+      <div id="gameOverIcon" class="game-over-icon">🏆</div>
+      <div id="gameOverTitle" class="game-over-title">遊戲結束</div>
+      <div id="gameOverMessage" class="game-over-message"></div>
+      <div class="game-over-actions">
+        <button id="restartSameBtn" class="primary" type="button">使用相同玩家再玩一次</button>
+        <button id="backSetupBtn" class="secondary" type="button">回到遊戲設定</button>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    "use strict";
+
+    // =========================
+    // GAME CONFIG
+    // =========================
+    const GAME_CONFIG = Object.freeze({
+      TOTAL_TILES: 210,
+      END_POSITION: 211,
+      MAX_OVERSHOOTS: 5,
+      COLUMNS: 14,
+      ROWS: 15,
+      ZONE_SIZE: 42,
+      DICE_MIN: 1,
+      DICE_MAX: 6
+    });
+
+    const DEFAULT_PLAYERS = [
+      { name: "玩家1", color: "#ef4444" },
+      { name: "玩家2", color: "#3b82f6" },
+      { name: "玩家3", color: "#22c55e" },
+      { name: "玩家4", color: "#eab308" }
+    ];
+
+    // =========================
+    // GAME STATE
+    // =========================
+    const state = {
+      players: [],
+      currentPlayerIndex: 0,
+      started: false,
+      rolling: false,
+      gameOver: false,
+      forcedDice: null
+    };
+
+    // =========================
+    // DOM
+    // =========================
+    const setupScreen = document.getElementById("setupScreen");
+    const gameScreen = document.getElementById("gameScreen");
+    const playerCount = document.getElementById("playerCount");
+    const playersConfig = document.getElementById("playersConfig");
+    const startBtn = document.getElementById("startBtn");
+    const board = document.getElementById("board");
+    const boardScroll = document.getElementById("boardScroll");
+    const turnName = document.getElementById("turnName");
+    const dice = document.getElementById("dice");
+    const rollBtn = document.getElementById("rollBtn");
+    const status = document.getElementById("status");
+    const playerList = document.getElementById("playerList");
+    const resetBtn = document.getElementById("resetBtn");
+    const gameOverOverlay = document.getElementById("gameOverOverlay");
+    const gameOverIcon = document.getElementById("gameOverIcon");
+    const gameOverTitle = document.getElementById("gameOverTitle");
+    const gameOverMessage = document.getElementById("gameOverMessage");
+    const restartSameBtn = document.getElementById("restartSameBtn");
+    const backSetupBtn = document.getElementById("backSetupBtn");
+    const debugEnterBtn = document.getElementById("debugEnterBtn");
+    const debugNearEndBtn = document.getElementById("debugNearEndBtn");
+    const debugFourFailsBtn = document.getElementById("debugFourFailsBtn");
+    const debugForcedDice = document.getElementById("debugForcedDice");
+
+    // =========================
+    // SETUP
+    // =========================
+    function renderPlayerConfig() {
+      const count = Number(playerCount.value);
+      playersConfig.innerHTML = "";
+
+      for (let i = 0; i < count; i++) {
+        const row = document.createElement("div");
+        row.className = "player-config";
+        row.innerHTML = `
+          <div class="field" style="margin:0">
+            <label for="name-${i}">玩家 ${i + 1} 名稱</label>
+            <input id="name-${i}" type="text" maxlength="20" value="${DEFAULT_PLAYERS[i].name}">
+          </div>
+          <div class="field" style="margin:0">
+            <label for="color-${i}">棋子顏色</label>
+            <input id="color-${i}" type="color" value="${DEFAULT_PLAYERS[i].color}">
+          </div>
+        `;
+        playersConfig.appendChild(row);
+      }
+    }
+
+    function createPlayersFromSetup() {
+      const count = Number(playerCount.value);
+      const players = [];
+
+      for (let i = 0; i < count; i++) {
+        const nameInput = document.getElementById(`name-${i}`);
+        const colorInput = document.getElementById(`color-${i}`);
+
+        players.push({
+          id: i + 1,
+          name: nameInput.value.trim() || `玩家${i + 1}`,
+          color: colorInput.value,
+          entered: false,
+          position: -1,
+          overshoots: 0
+        });
+      }
+      return players;
+    }
+
+    // =========================
+    // BOARD
+    // =========================
+    function getZone(tileNumber) {
+      return Math.ceil(tileNumber / GAME_CONFIG.ZONE_SIZE);
+    }
+
+    function buildSnakeNumbers() {
+      const visualNumbers = [];
+
+      for (let row = 0; row < GAME_CONFIG.ROWS; row++) {
+        const start = row * GAME_CONFIG.COLUMNS + 1;
+        const rowNumbers = Array.from(
+          { length: GAME_CONFIG.COLUMNS },
+          (_, col) => start + col
+        );
+
+        // 視覺上由上到下：
+        // 第1排 1 -> 14
+        // 第2排 28 <- 15
+        // 依此類推
+        if (row % 2 === 1) rowNumbers.reverse();
+        visualNumbers.push(...rowNumbers);
+      }
+
+      return visualNumbers;
+    }
+
+    function getTileVisualType(tileNumber) {
+      // 每 42 格一區，每區固定：
+      // 普通 36、機會 2、命運 2、特殊 2。
+      // 為了視覺平均分散，非普通格放在區內第 7、14、21、28、35、42 格。
+      const offset = ((tileNumber - 1) % GAME_CONFIG.ZONE_SIZE) + 1;
+
+      if (offset === 7 || offset === 28) return "chance";
+      if (offset === 14 || offset === 35) return "destiny";
+      if (offset === 21 || offset === 42) return "special";
+      return "normal";
+    }
+
+    const SPECIAL_TILE_CONTENTS = [
+      "前進20格",
+      "後退20格",
+      "回到起點",
+      "前進10格",
+      "後退10格",
+      "前進20格",
+      "後退20格",
+      "回到起點",
+      "前進10格",
+      "後退10格"
+    ];
+
+    function getSpecialTileContent(tileNumber) {
+      const specialTiles = [];
+      for (let zone = 0; zone < 5; zone++) {
+        specialTiles.push(zone * 42 + 21, zone * 42 + 42);
+      }
+      const index = specialTiles.indexOf(tileNumber);
+      return index >= 0 ? SPECIAL_TILE_CONTENTS[index] : "";
+    }
+
+    function renderBoard() {
+      board.innerHTML = "";
+
+      // 起點：位於第 1 格正上方，靠左顯示。
+      const startCell = document.createElement("div");
+      startCell.className = "cell start-cell";
+      startCell.id = "tile-0";
+      startCell.dataset.tile = "0";
+      startCell.style.gridRow = "1";
+      startCell.style.gridColumn = "1";
+      startCell.innerHTML = `
+        <span class="label">起點<br>START</span>
+        <div class="tokens"></div>
+      `;
+      board.appendChild(startCell);
+
+      // 1～210 格維持 14 × 15 的蛇形路徑，從第 2 列開始。
+      for (let row = 0; row < GAME_CONFIG.ROWS; row++) {
+        for (let visualCol = 0; visualCol < GAME_CONFIG.COLUMNS; visualCol++) {
+          const logicalCol = row % 2 === 0
+            ? visualCol
+            : (GAME_CONFIG.COLUMNS - 1 - visualCol);
+
+          const tileNumber = row * GAME_CONFIG.COLUMNS + logicalCol + 1;
+          const cell = document.createElement("div");
+          const zone = getZone(tileNumber);
+          const visualType = getTileVisualType(tileNumber);
+
+          const typeClass =
+            visualType === "chance" ? " chance-cell" :
+            visualType === "destiny" ? " destiny-cell" :
+            visualType === "special" ? " special-cell" : "";
+
+          const typeLabel =
+            visualType === "chance" ? "機會" :
+            visualType === "destiny" ? "命運" :
+            visualType === "special" ? getSpecialTileContent(tileNumber) : "";
+
+          cell.className = `cell zone-${zone}${typeClass}`;
+          cell.id = `tile-${tileNumber}`;
+          cell.dataset.tile = String(tileNumber);
+          cell.dataset.visualType = visualType;
+          cell.style.gridRow = String(row + 2);
+          cell.style.gridColumn = String(visualCol + 1);
+          cell.innerHTML = `
+            <span class="n">${tileNumber}</span>
+            ${typeLabel ? `<span class="tile-type">${typeLabel}</span>` : ""}
+            <div class="tokens"></div>
+          `;
+          board.appendChild(cell);
+        }
+      }
+
+      // 終點：位於第 210 格正下方，靠右顯示。
+      const endCell = document.createElement("div");
+      endCell.className = "cell end-cell";
+      endCell.id = "tile-211";
+      endCell.dataset.tile = "211";
+      endCell.style.gridRow = "17";
+      endCell.style.gridColumn = "14";
+      endCell.innerHTML = `
+        <span class="label">終點<br>FINISH</span>
+        <div class="tokens"></div>
+      `;
+      board.appendChild(endCell);
+    }
+
+    // =========================
+    // PLAYER UI
+    // =========================
+    function playerLocationText(player) {
+      if (!player.entered) return "場外";
+      if (player.position === 0) return "起點";
+      if (player.position === GAME_CONFIG.END_POSITION) return "終點";
+      return `第 ${player.position} 格`;
+    }
+
+    function renderPlayers() {
+      document.querySelectorAll(".tokens").forEach(el => el.innerHTML = "");
+
+      state.players.forEach((player) => {
+        if (player.position >= 0 && player.position <= GAME_CONFIG.END_POSITION) {
+          const tokenArea = document.querySelector(`#tile-${player.position} .tokens`);
+          if (tokenArea) {
+            const token = document.createElement("span");
+            token.className = "token";
+            token.style.background = player.color;
+            token.title = player.name;
+            token.textContent = String(player.id);
+            tokenArea.appendChild(token);
+          }
+        }
+      });
+
+      playerList.innerHTML = "";
+      state.players.forEach((player, index) => {
+        const card = document.createElement("div");
+        card.className = "player-card" + (index === state.currentPlayerIndex ? " active" : "");
+        let zoneText = "尚未進入區域";
+        if (player.position >= 1 && player.position <= GAME_CONFIG.TOTAL_TILES) {
+          zoneText = `區域 ${getZone(player.position)} ×${getZone(player.position)}`;
+        } else if (player.position === GAME_CONFIG.END_POSITION) {
+          zoneText = "已抵達終點";
+        }
+
+        card.innerHTML = `
+          <div class="player-top">
+            <span><span class="dot" style="background:${player.color}"></span>${escapeHtml(player.name)}</span>
+            <span>${player.entered ? "已進場" : "未進場"}</span>
+          </div>
+          <div class="meta">${playerLocationText(player)}｜${zoneText}</div>
+          <div class="meta">超過終點：<span class="failure-count">${player.overshoots} / ${GAME_CONFIG.MAX_OVERSHOOTS}</span></div>
+        `;
+        playerList.appendChild(card);
+      });
+
+      const current = state.players[state.currentPlayerIndex];
+      turnName.textContent = current ? current.name : "—";
+    }
+
+    function scrollToCurrentPlayer() {
+      const player = state.players[state.currentPlayerIndex];
+      if (!player || player.position < 0) return;
+
+      const tile = document.getElementById(`tile-${player.position}`);
+      if (tile) {
+        tile.scrollIntoView({ behavior: "smooth", block: "center", inline: "center" });
+      }
+    }
+
+    // =========================
+    // DICE / TURN
+    // =========================
+    function rollDiceValue() {
+      return Math.floor(Math.random() * GAME_CONFIG.DICE_MAX) + GAME_CONFIG.DICE_MIN;
+    }
+
+    function getFinalDiceValue() {
+      if (Number.isInteger(state.forcedDice)) {
+        const value = state.forcedDice;
+        state.forcedDice = null;
+        debugForcedDice.value = "";
+        return value;
+      }
+      return rollDiceValue();
+    }
+
+    async function handleRoll() {
+      if (!state.started || state.rolling || state.gameOver) return;
+
+      state.rolling = true;
+      rollBtn.disabled = true;
+
+      const player = state.players[state.currentPlayerIndex];
+
+      for (let i = 0; i < 8; i++) {
+        dice.textContent = String(rollDiceValue());
+        await delay(55);
+      }
+
+      const result = getFinalDiceValue();
+      dice.textContent = String(result);
+
+      if (!player.entered) {
+        if (result === 6) {
+          player.entered = true;
+          player.position = 0;
+          status.textContent = `${player.name} 擲到 6，成功進場並放到起點。本回合不前進。`;
+        } else {
+          status.textContent = `${player.name} 擲到 ${result}，尚未擲到 6，因此仍在場外。`;
+        }
+      } else {
+        const before = player.position;
+        const target = before + result;
+
+        if (target === GAME_CONFIG.END_POSITION) {
+          player.position = GAME_CONFIG.END_POSITION;
+          status.textContent = `${player.name}：${before} + ${result} = 211，精準抵達終點！`;
+          renderPlayers();
+          scrollToPlayer(player);
+          await delay(500);
+          finishExactWin(player);
+          state.rolling = false;
+          return;
+        }
+
+        if (target > GAME_CONFIG.END_POSITION) {
+          player.position = 0;
+          player.overshoots += 1;
+
+          status.textContent =
+            `${player.name}：${before} + ${result} = ${target}，超過終點 211，因此回到起點。` +
+            `目前失敗次數 ${player.overshoots} / ${GAME_CONFIG.MAX_OVERSHOOTS}。`;
+
+          renderPlayers();
+          scrollToPlayer(player);
+
+          if (player.overshoots >= GAME_CONFIG.MAX_OVERSHOOTS) {
+            await delay(500);
+            finishFiveOvershoots(player);
+            state.rolling = false;
+            return;
+          }
+        } else {
+          player.position = target;
+          status.textContent =
+            `${player.name} 擲到 ${result}，從 ${before === 0 ? "起點" : `第 ${before} 格`} 前進到第 ${player.position} 格。`;
+        }
+      }
+
+      renderPlayers();
+      scrollToPlayer(player);
+      await delay(650);
+
+      nextTurn();
+      renderPlayers();
+
+      state.rolling = false;
+      rollBtn.disabled = false;
+    }
+
+    function nextTurn() {
+      state.currentPlayerIndex = (state.currentPlayerIndex + 1) % state.players.length;
+    }
+
+    function finishExactWin(winner) {
+      state.gameOver = true;
+      rollBtn.disabled = true;
+
+      gameOverIcon.textContent = "🏆";
+      gameOverTitle.textContent = `${winner.name} 獲勝！`;
+      gameOverMessage.innerHTML =
+        `<span class="winner-badge">${escapeHtml(winner.name)}</span> 精準抵達終點 211，成為本局唯一勝利者。`;
+
+      gameOverOverlay.classList.remove("hidden");
+    }
+
+    function finishFiveOvershoots(loser) {
+      state.gameOver = true;
+      rollBtn.disabled = true;
+
+      const winners = state.players.filter(player => player.id !== loser.id);
+      const winnerNames = winners.map(player => escapeHtml(player.name)).join("、");
+
+      gameOverIcon.textContent = "🏁";
+      gameOverTitle.textContent = "遊戲結束";
+      gameOverMessage.innerHTML =
+        `<span class="danger-badge">${escapeHtml(loser.name)}</span> 已第 5 次超過終點，因此本局失敗。` +
+        `<br><span class="winner-badge">${winnerNames}</span> 共同獲勝。`;
+
+      gameOverOverlay.classList.remove("hidden");
+    }
+
+    function hideGameOver() {
+      gameOverOverlay.classList.add("hidden");
+    }
+
+    function scrollToPlayer(player) {
+      if (!player || player.position < 0) return;
+      const tile = document.getElementById(`tile-${player.position}`);
+      if (tile) {
+        tile.scrollIntoView({ behavior: "smooth", block: "center", inline: "center" });
+      }
+    }
+
+    // =========================
+    // GAME FLOW
+    // =========================
+    function startGame() {
+      state.players = createPlayersFromSetup();
+      beginFreshGame();
+    }
+
+    function beginFreshGame() {
+      state.players.forEach(player => {
+        player.entered = false;
+        player.position = -1;
+        player.overshoots = 0;
+      });
+
+      state.currentPlayerIndex = 0;
+      state.started = true;
+      state.rolling = false;
+      state.gameOver = false;
+      state.forcedDice = null;
+
+      hideGameOver();
+      renderBoard();
+      renderPlayers();
+
+      dice.textContent = "?";
+      status.textContent = `${state.players[0].name} 先開始。尚未進場時，必須擲到 6。`;
+      rollBtn.disabled = false;
+
+      setupScreen.classList.add("hidden");
+      gameScreen.classList.remove("hidden");
+    }
+
+    function restartSamePlayers() {
+      if (!state.players.length) return;
+      beginFreshGame();
+    }
+
+    function resetGame() {
+      state.players = [];
+      state.currentPlayerIndex = 0;
+      state.started = false;
+      state.rolling = false;
+      state.gameOver = false;
+      state.forcedDice = null;
+
+      hideGameOver();
+      gameScreen.classList.add("hidden");
+      setupScreen.classList.remove("hidden");
+      renderPlayerConfig();
+    }
+
+    // =========================
+    // PHASE 2 DEBUG TOOLS
+    // =========================
+    function getCurrentPlayer() {
+      return state.players[state.currentPlayerIndex];
+    }
+
+    function debugEnterCurrentPlayer() {
+      if (!state.started || state.gameOver) return;
+      const player = getCurrentPlayer();
+      player.entered = true;
+      player.position = 0;
+      status.textContent = `[測試] ${player.name} 已直接設為進場並放在起點。`;
+      renderPlayers();
+      scrollToPlayer(player);
+    }
+
+    function debugMoveCurrentPlayerNearEnd() {
+      if (!state.started || state.gameOver) return;
+      const player = getCurrentPlayer();
+      player.entered = true;
+      player.position = 208;
+      status.textContent = `[測試] ${player.name} 已移到第 208 格。`;
+      renderPlayers();
+      scrollToPlayer(player);
+    }
+
+    function debugSetFourOvershoots() {
+      if (!state.started || state.gameOver) return;
+      const player = getCurrentPlayer();
+      player.entered = true;
+      player.overshoots = 4;
+      status.textContent = `[測試] ${player.name} 的超過終點次數已設為 4 / 5。`;
+      renderPlayers();
+    }
+
+    // =========================
+    // HELPERS
+    // =========================
+    function delay(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    function escapeHtml(text) {
+      return String(text)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    // =========================
+    // EVENTS
+    // =========================
+    playerCount.addEventListener("change", renderPlayerConfig);
+    startBtn.addEventListener("click", startGame);
+    rollBtn.addEventListener("click", handleRoll);
+    resetBtn.addEventListener("click", resetGame);
+    restartSameBtn.addEventListener("click", restartSamePlayers);
+    backSetupBtn.addEventListener("click", resetGame);
+
+    debugEnterBtn.addEventListener("click", debugEnterCurrentPlayer);
+    debugNearEndBtn.addEventListener("click", debugMoveCurrentPlayerNearEnd);
+    debugFourFailsBtn.addEventListener("click", debugSetFourOvershoots);
+    debugForcedDice.addEventListener("change", () => {
+      const value = Number(debugForcedDice.value);
+      state.forcedDice = Number.isInteger(value) && value >= 1 && value <= 6 ? value : null;
+    });
+
+    renderPlayerConfig();
+  </script>
+</body>
+</html>

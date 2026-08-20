@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>210格棋盤遊戲 - Phase 2</title>
+  <title>210格棋盤遊戲 - Phase 3</title>
   <style>
     :root{
       --bg:#ffffff;
@@ -214,6 +214,126 @@
     }
     .failure-count{font-weight:900;color:#b45309}
 
+    .events-section{
+      margin-top:18px;
+      padding-top:16px;
+      border-top:1px solid var(--line);
+    }
+    .events-header{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-bottom:10px;
+    }
+    .events-list{
+      display:grid;
+      gap:10px;
+    }
+    .event-row{
+      display:grid;
+      grid-template-columns:1.3fr .8fr .8fr .7fr auto;
+      gap:8px;
+      align-items:end;
+      padding:10px;
+      border:1px solid var(--line);
+      border-radius:12px;
+      background:#f8fafc;
+    }
+    .event-row .field{margin:0}
+    .event-desc{
+      grid-column:1 / -1;
+    }
+    .remove-event{
+      min-height:44px;
+      border:1px solid #fecaca;
+      background:#fff1f2;
+      color:#be123c;
+      border-radius:10px;
+      padding:10px 12px;
+      font-weight:900;
+    }
+    .add-event{
+      border:1px solid var(--line);
+      background:#ffffff;
+      color:#334155;
+      border-radius:10px;
+      padding:9px 12px;
+      font-weight:900;
+    }
+    .event-help{
+      margin-top:8px;
+      font-size:13px;
+      color:var(--muted);
+      line-height:1.6;
+    }
+
+    .event-overlay{
+      position:fixed;
+      inset:0;
+      z-index:90;
+      display:grid;
+      place-items:center;
+      padding:18px;
+      background:rgba(15,23,42,.42);
+    }
+    .event-card{
+      width:min(92vw,520px);
+      max-height:88vh;
+      overflow:auto;
+      background:#ffffff;
+      border:1px solid var(--line);
+      border-radius:20px;
+      padding:24px;
+      box-shadow:0 24px 70px rgba(15,23,42,.24);
+    }
+    .event-kicker{
+      color:#64748b;
+      font-weight:900;
+      font-size:14px;
+      margin-bottom:6px;
+    }
+    .event-title{
+      font-size:28px;
+      font-weight:950;
+      color:#334155;
+      margin-bottom:12px;
+    }
+    .event-summary{
+      display:grid;
+      gap:8px;
+      padding:14px;
+      background:#f8fafc;
+      border:1px solid var(--line);
+      border-radius:14px;
+      margin:14px 0;
+    }
+    .event-summary-row{
+      display:flex;
+      justify-content:space-between;
+      gap:16px;
+    }
+    .event-summary-row strong{
+      text-align:right;
+    }
+    .event-description{
+      line-height:1.7;
+      color:#475569;
+      margin:12px 0 18px;
+      white-space:pre-wrap;
+    }
+    .event-complete{
+      width:100%;
+      min-height:54px;
+      border:0;
+      border-radius:14px;
+      background:#86efac;
+      color:#14532d;
+      font-size:18px;
+      font-weight:950;
+    }
+
     @media (max-width:900px){
       :root{--cell:60px}
       .app{padding:10px}
@@ -227,11 +347,21 @@
       .dice{width:82px;height:82px;font-size:40px;margin:8px auto}
       .roll{min-height:52px}
     }
+    @media (max-width:720px){
+      .event-row{grid-template-columns:1fr 1fr}
+      .event-row .event-name{grid-column:1 / -1}
+      .event-row .event-desc{grid-column:1 / -1}
+      .remove-event{grid-column:1 / -1}
+    }
     @media (max-width:520px){
       .player-config{grid-template-columns:1fr}
       .panel{border-radius:12px;padding:12px}
       .turn-name{font-size:20px}
       .game-over-actions{grid-template-columns:1fr}
+      .event-row{grid-template-columns:1fr}
+      .event-row .event-name,
+      .event-row .event-desc,
+      .remove-event{grid-column:1}
     }
   </style>
 </head>
@@ -240,7 +370,7 @@
     <section id="setupScreen" class="setup panel">
       <h1>210格棋盤遊戲</h1>
       <p class="sub">
-        Phase 2：加入正式終點規則、超過終點回起點、失敗次數與遊戲結束判定。事件與特殊格效果仍留待後續階段。
+        Phase 3：加入普通事件設定、事件權重、普通格事件觸發與五區倍率。機會、命運與特殊格效果仍留待後續階段。
         事件、機會、命運、特殊格與正式勝負規則會在後續階段加入。
       </p>
 
@@ -255,7 +385,23 @@
 
       <div id="playersConfig" class="players-config"></div>
 
-      <button id="startBtn" class="primary" type="button">建立棋盤並開始測試</button>
+      <section class="events-section">
+        <div class="events-header">
+          <div>
+            <h2 style="margin-bottom:4px">普通事件設定</h2>
+            <div class="sub">最少 2 項、最多 10 項。只有普通格會觸發這些事件。</div>
+          </div>
+          <button id="addEventBtn" class="add-event" type="button">＋ 新增事件</button>
+        </div>
+
+        <div id="eventsList" class="events-list"></div>
+        <div class="event-help">
+          權重不需要加總為 100。例如權重 5、3、2，系統會自動視為 50%、30%、20%。<br>
+          實際執行數量 = 基礎數量 × 所在區域倍率。
+        </div>
+      </section>
+
+      <button id="startBtn" class="primary" type="button" style="margin-top:18px">建立棋盤並開始測試</button>
     </section>
 
     <section id="gameScreen" class="hidden">
@@ -295,12 +441,14 @@
             超過 211：回到起點，失敗次數 +1。<br>
             回到起點後仍為「已進場」，不必重新擲到 6。<br>
             任一玩家失敗次數達 5：該玩家失敗，其餘玩家共同獲勝。<br><br>
+            <strong>Phase 3</strong><br>
+            普通格現在會依權重隨機觸發普通事件，並套用所在區域倍率。<br><br>
             <strong>尚未啟用</strong><br>
-            普通、機會、命運與特殊步驟格目前僅顯示外觀，不執行事件效果。
+            機會、命運與特殊步驟格目前僅顯示外觀，不執行事件效果。
           </section>
 
           <details class="panel debug-tools">
-            <summary>Phase 2 開發測試工具</summary>
+            <summary>Phase 3 開發測試工具</summary>
             <div class="legend" style="margin-top:8px">只用來快速測試終點規則，正式發布前可移除。</div>
             <div class="debug-grid">
               <button id="debugEnterBtn" type="button">目前玩家直接進場</button>
@@ -323,6 +471,23 @@
       </div>
     </section>
   </main>
+
+  <section id="eventOverlay" class="event-overlay hidden" aria-modal="true" role="dialog">
+    <div class="event-card">
+      <div id="eventKicker" class="event-kicker">普通事件</div>
+      <div id="eventTitle" class="event-title">事件名稱</div>
+
+      <div class="event-summary">
+        <div class="event-summary-row"><span>所在格子</span><strong id="eventTile">—</strong></div>
+        <div class="event-summary-row"><span>區域倍率</span><strong id="eventMultiplier">×1</strong></div>
+        <div class="event-summary-row"><span>基礎數量</span><strong id="eventBaseAmount">—</strong></div>
+        <div class="event-summary-row"><span>本次執行</span><strong id="eventFinalAmount">—</strong></div>
+      </div>
+
+      <div id="eventDescription" class="event-description"></div>
+      <button id="eventCompleteBtn" class="event-complete" type="button">完成事件並結束回合</button>
+    </div>
+  </section>
 
   <section id="gameOverOverlay" class="game-over-overlay hidden" aria-modal="true" role="dialog">
     <div class="game-over-card">
@@ -369,7 +534,9 @@
       started: false,
       rolling: false,
       gameOver: false,
-      forcedDice: null
+      forcedDice: null,
+      normalEvents: [],
+      pendingTurnEnd: false
     };
 
     // =========================
@@ -398,6 +565,17 @@
     const debugNearEndBtn = document.getElementById("debugNearEndBtn");
     const debugFourFailsBtn = document.getElementById("debugFourFailsBtn");
     const debugForcedDice = document.getElementById("debugForcedDice");
+    const addEventBtn = document.getElementById("addEventBtn");
+    const eventsList = document.getElementById("eventsList");
+    const eventOverlay = document.getElementById("eventOverlay");
+    const eventKicker = document.getElementById("eventKicker");
+    const eventTitle = document.getElementById("eventTitle");
+    const eventTile = document.getElementById("eventTile");
+    const eventMultiplier = document.getElementById("eventMultiplier");
+    const eventBaseAmount = document.getElementById("eventBaseAmount");
+    const eventFinalAmount = document.getElementById("eventFinalAmount");
+    const eventDescription = document.getElementById("eventDescription");
+    const eventCompleteBtn = document.getElementById("eventCompleteBtn");
 
     // =========================
     // SETUP
@@ -421,6 +599,90 @@
         `;
         playersConfig.appendChild(row);
       }
+    }
+
+    function makeDefaultEvent(index) {
+      const defaults = [
+        { name: "深蹲", baseAmount: 10, unit: "下", weight: 5, description: "完成指定數量的深蹲。" },
+        { name: "喝水", baseAmount: 1, unit: "杯", weight: 3, description: "喝指定數量的水。" }
+      ];
+      return defaults[index] || { name: "", baseAmount: 1, unit: "次", weight: 1, description: "" };
+    }
+
+    function renderEventEditor(initialCount = null) {
+      if (initialCount !== null) {
+        eventsList.innerHTML = "";
+        for (let i = 0; i < initialCount; i++) addEventRow(makeDefaultEvent(i));
+        return;
+      }
+
+      if (!eventsList.children.length) {
+        addEventRow(makeDefaultEvent(0));
+        addEventRow(makeDefaultEvent(1));
+      }
+    }
+
+    function addEventRow(data = makeDefaultEvent(99)) {
+      if (eventsList.children.length >= 10) return;
+
+      const index = eventsList.children.length;
+      const row = document.createElement("div");
+      row.className = "event-row";
+      row.innerHTML = `
+        <div class="field event-name">
+          <label>事件名稱</label>
+          <input class="event-name-input" type="text" maxlength="40" value="${escapeAttr(data.name)}" placeholder="例如：深蹲">
+        </div>
+        <div class="field">
+          <label>基礎數量</label>
+          <input class="event-amount-input" type="number" min="0" step="0.1" value="${data.baseAmount}">
+        </div>
+        <div class="field">
+          <label>單位</label>
+          <input class="event-unit-input" type="text" maxlength="12" value="${escapeAttr(data.unit)}" placeholder="下 / 次 / 杯">
+        </div>
+        <div class="field">
+          <label>權重</label>
+          <input class="event-weight-input" type="number" min="0.1" step="0.1" value="${data.weight}">
+        </div>
+        <button class="remove-event" type="button">刪除</button>
+        <div class="field event-desc">
+          <label>描述（選填）</label>
+          <input class="event-desc-input" type="text" maxlength="160" value="${escapeAttr(data.description)}" placeholder="例如：完成指定數量的深蹲">
+        </div>
+      `;
+
+      row.querySelector(".remove-event").addEventListener("click", () => {
+        if (eventsList.children.length <= 2) {
+          alert("普通事件最少需要 2 項。");
+          return;
+        }
+        row.remove();
+      });
+
+      eventsList.appendChild(row);
+    }
+
+    function collectNormalEvents() {
+      const rows = [...eventsList.querySelectorAll(".event-row")];
+      if (rows.length < 2 || rows.length > 10) {
+        throw new Error("普通事件必須設定 2～10 項。");
+      }
+
+      return rows.map((row, index) => {
+        const name = row.querySelector(".event-name-input").value.trim();
+        const baseAmount = Number(row.querySelector(".event-amount-input").value);
+        const unit = row.querySelector(".event-unit-input").value.trim();
+        const weight = Number(row.querySelector(".event-weight-input").value);
+        const description = row.querySelector(".event-desc-input").value.trim();
+
+        if (!name) throw new Error(`第 ${index + 1} 個普通事件沒有名稱。`);
+        if (!Number.isFinite(baseAmount) || baseAmount < 0) throw new Error(`第 ${index + 1} 個事件的基礎數量不正確。`);
+        if (!unit) throw new Error(`第 ${index + 1} 個事件沒有單位。`);
+        if (!Number.isFinite(weight) || weight <= 0) throw new Error(`第 ${index + 1} 個事件的權重必須大於 0。`);
+
+        return { id: index + 1, name, baseAmount, unit, weight, description };
+      });
     }
 
     function createPlayersFromSetup() {
@@ -636,6 +898,67 @@
     }
 
     // =========================
+    // NORMAL EVENT SYSTEM
+    // =========================
+    function getTileVisualTypeByNumber(tileNumber) {
+      return getTileVisualType(tileNumber);
+    }
+
+    function pickWeightedEvent(events) {
+      const totalWeight = events.reduce((sum, event) => sum + event.weight, 0);
+      let random = Math.random() * totalWeight;
+
+      for (const event of events) {
+        random -= event.weight;
+        if (random <= 0) return event;
+      }
+      return events[events.length - 1];
+    }
+
+    function formatAmount(value) {
+      if (Number.isInteger(value)) return String(value);
+      return String(Math.round(value * 100) / 100);
+    }
+
+    function shouldTriggerNormalEvent(position) {
+      if (position < 1 || position > GAME_CONFIG.TOTAL_TILES) return false;
+      return getTileVisualTypeByNumber(position) === "normal";
+    }
+
+    function openNormalEvent(player) {
+      const event = pickWeightedEvent(state.normalEvents);
+      const multiplier = getZone(player.position);
+      const finalAmount = event.baseAmount * multiplier;
+
+      eventKicker.textContent = `第 ${player.position} 格｜區域 ${multiplier}`;
+      eventTitle.textContent = event.name;
+      eventTile.textContent = `第 ${player.position} 格`;
+      eventMultiplier.textContent = `×${multiplier}`;
+      eventBaseAmount.textContent = `${formatAmount(event.baseAmount)} ${event.unit}`;
+      eventFinalAmount.textContent = `${formatAmount(finalAmount)} ${event.unit}`;
+      eventDescription.textContent = event.description || "請完成本次指定事件。";
+
+      state.pendingTurnEnd = true;
+      rollBtn.disabled = true;
+      eventOverlay.classList.remove("hidden");
+    }
+
+    function closeNormalEventAndEndTurn() {
+      if (!state.pendingTurnEnd || state.gameOver) return;
+
+      eventOverlay.classList.add("hidden");
+      state.pendingTurnEnd = false;
+
+      nextTurn();
+      renderPlayers();
+
+      state.rolling = false;
+      rollBtn.disabled = false;
+      const current = state.players[state.currentPlayerIndex];
+      status.textContent = `${current.name} 的回合。`;
+    }
+
+    // =========================
     // DICE / TURN
     // =========================
     function rollDiceValue() {
@@ -712,6 +1035,15 @@
           player.position = target;
           status.textContent =
             `${player.name} 擲到 ${result}，從 ${before === 0 ? "起點" : `第 ${before} 格`} 前進到第 ${player.position} 格。`;
+
+          renderPlayers();
+          scrollToPlayer(player);
+
+          if (shouldTriggerNormalEvent(player.position)) {
+            await delay(450);
+            openNormalEvent(player);
+            return;
+          }
         }
       }
 
@@ -774,8 +1106,13 @@
     // GAME FLOW
     // =========================
     function startGame() {
-      state.players = createPlayersFromSetup();
-      beginFreshGame();
+      try {
+        state.players = createPlayersFromSetup();
+        state.normalEvents = collectNormalEvents();
+        beginFreshGame();
+      } catch (error) {
+        alert(error.message || "遊戲設定有錯誤，請檢查後再試一次。");
+      }
     }
 
     function beginFreshGame() {
@@ -790,7 +1127,9 @@
       state.rolling = false;
       state.gameOver = false;
       state.forcedDice = null;
+      state.pendingTurnEnd = false;
 
+      eventOverlay.classList.add("hidden");
       hideGameOver();
       renderBoard();
       renderPlayers();
@@ -815,11 +1154,14 @@
       state.rolling = false;
       state.gameOver = false;
       state.forcedDice = null;
+      state.pendingTurnEnd = false;
 
+      eventOverlay.classList.add("hidden");
       hideGameOver();
       gameScreen.classList.add("hidden");
       setupScreen.classList.remove("hidden");
       renderPlayerConfig();
+    renderEventEditor(2);
     }
 
     // =========================
@@ -874,10 +1216,22 @@
         .replaceAll("'", "&#039;");
     }
 
+    function escapeAttr(text) {
+      return escapeHtml(text);
+    }
+
     // =========================
     // EVENTS
     // =========================
     playerCount.addEventListener("change", renderPlayerConfig);
+    addEventBtn.addEventListener("click", () => {
+      if (eventsList.children.length >= 10) {
+        alert("普通事件最多只能設定 10 項。");
+        return;
+      }
+      addEventRow();
+    });
+    eventCompleteBtn.addEventListener("click", closeNormalEventAndEndTurn);
     startBtn.addEventListener("click", startGame);
     rollBtn.addEventListener("click", handleRoll);
     resetBtn.addEventListener("click", resetGame);

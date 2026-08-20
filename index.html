@@ -2,8 +2,8 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>210格棋盤遊戲 - Phase 4</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <title>210格棋盤遊戲 - Phase 6 手機介面優化</title>
   <style>
     :root{
       --bg:#ffffff;
@@ -392,7 +392,7 @@
     .chance-count{background:#fee2e2;color:#b91c1c}
     .destiny-count{background:#dbeafe;color:#1d4ed8}
 
-    .roulette-overlay{
+    .carddraw-overlay{
       position:fixed;
       inset:0;
       z-index:95;
@@ -401,9 +401,9 @@
       padding:18px;
       background:rgba(15,23,42,.48);
     }
-    .roulette-card{
-      width:min(94vw,560px);
-      max-height:92vh;
+    .carddraw-card{
+      width:min(96vw,680px);
+      max-height:94vh;
       overflow:auto;
       background:#fff;
       border:1px solid var(--line);
@@ -412,74 +412,95 @@
       text-align:center;
       box-shadow:0 24px 70px rgba(15,23,42,.24);
     }
-    .roulette-theme-chance{border-top:8px solid #ef4444}
-    .roulette-theme-destiny{border-top:8px solid #3b82f6}
-    .roulette-kicker{font-size:14px;font-weight:900;color:#64748b;margin-bottom:4px}
-    .roulette-title{font-size:28px;font-weight:950;margin-bottom:12px;color:#334155}
-    .wheel-wrap{
-      position:relative;
-      width:min(78vw,360px);
-      aspect-ratio:1;
-      margin:12px auto 16px;
+    .carddraw-theme-chance{border-top:8px solid #ef4444}
+    .carddraw-theme-destiny{border-top:8px solid #3b82f6}
+    .carddraw-kicker{font-size:14px;font-weight:900;color:#64748b;margin-bottom:4px}
+    .carddraw-title{font-size:28px;font-weight:950;margin-bottom:8px;color:#334155}
+    .carddraw-help{color:#64748b;line-height:1.6;margin-bottom:14px}
+    .card-grid{
+      display:grid;
+      grid-template-columns:repeat(5,minmax(0,1fr));
+      gap:10px;
+      margin:14px 0 16px;
     }
-    .wheel-pointer{
+    .draw-card{
+      position:relative;
+      aspect-ratio:3 / 4;
+      min-width:0;
+      border:0;
+      border-radius:14px;
+      padding:0;
+      background:transparent;
+      perspective:900px;
+      cursor:pointer;
+    }
+    .draw-card:disabled{cursor:default}
+    .draw-card-inner{
       position:absolute;
-      z-index:5;
-      left:50%;
-      top:-2px;
-      transform:translateX(-50%);
-      width:0;height:0;
-      border-left:14px solid transparent;
-      border-right:14px solid transparent;
-      border-top:0;
-      border-bottom:28px solid #334155;
-      filter:drop-shadow(0 2px 2px rgba(0,0,0,.15));
+      inset:0;
+      transform-style:preserve-3d;
+      transition:transform .55s ease;
     }
-    .wheel{
-      width:100%;
-      height:100%;
-      border-radius:50%;
-      border:8px solid #fff;
-      box-shadow:0 0 0 2px #cbd5e1, 0 12px 28px rgba(15,23,42,.12);
-      transition:transform 3.2s cubic-bezier(.12,.78,.12,1);
-      position:relative;
+    .draw-card.revealed .draw-card-inner{transform:rotateY(180deg)}
+    .draw-card-face{
+      position:absolute;
+      inset:0;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      border-radius:14px;
+      backface-visibility:hidden;
+      -webkit-backface-visibility:hidden;
+      border:2px solid rgba(255,255,255,.85);
+      box-shadow:0 7px 18px rgba(15,23,42,.15);
       overflow:hidden;
+      padding:8px;
+      font-weight:950;
     }
-    .wheel-center{
-      position:absolute;
-      left:50%;
-      top:50%;
-      width:66px;
-      height:66px;
-      transform:translate(-50%,-50%);
+    .draw-card-front{
+      color:white;
+      font-size:26px;
+    }
+    .draw-card-front.chance-back{
+      background:linear-gradient(145deg,#ef4444,#b91c1c);
+    }
+    .draw-card-front.destiny-back{
+      background:linear-gradient(145deg,#3b82f6,#1d4ed8);
+    }
+    .draw-card-front::after{
+      content:"?";
+      width:46px;
+      height:46px;
       border-radius:50%;
-      background:#fff;
-      border:2px solid #cbd5e1;
       display:grid;
       place-items:center;
-      font-weight:950;
-      color:#475569;
-      z-index:3;
+      border:2px solid rgba(255,255,255,.8);
+      background:rgba(255,255,255,.12);
     }
-    .roulette-items{
-      display:flex;
-      flex-wrap:wrap;
-      gap:6px;
-      justify-content:center;
-      margin:10px 0 14px;
+    .draw-card-back{
+      transform:rotateY(180deg);
+      background:#fff;
+      color:#334155;
+      border:2px solid #cbd5e1;
+      font-size:13px;
+      line-height:1.35;
+      word-break:break-word;
     }
-    .roulette-chip{
-      padding:5px 8px;
-      border-radius:999px;
-      font-size:12px;
-      font-weight:800;
-      border:1px solid var(--line);
-      background:#f8fafc;
-      color:#475569;
+    .draw-card.selected .draw-card-back{
+      border-width:3px;
     }
-    .roulette-result{
+    .draw-card.selected.chance-selected .draw-card-back{
+      border-color:#ef4444;
+      background:#fff1f2;
+    }
+    .draw-card.selected.destiny-selected .draw-card-back{
+      border-color:#3b82f6;
+      background:#eff6ff;
+    }
+    .draw-card.dimmed{opacity:.34}
+    .carddraw-result{
       display:none;
-      margin:14px 0;
+      margin:12px 0 14px;
       padding:16px;
       border-radius:14px;
       font-size:20px;
@@ -489,33 +510,71 @@
       border:1px solid var(--line);
       color:#334155;
     }
-    .roulette-result.show{display:block}
-    .roulette-start,.roulette-confirm{
+    .carddraw-result.show{display:block}
+    .carddraw-confirm{
       width:100%;
       min-height:54px;
       border:0;
       border-radius:14px;
+      background:#86efac;
+      color:#14532d;
       font-size:18px;
       font-weight:950;
     }
-    .roulette-start.chance-btn{background:#ef4444;color:white}
-    .roulette-start.destiny-btn{background:#3b82f6;color:white}
-    .roulette-confirm{background:#86efac;color:#14532d}
-    .roulette-confirm.hidden,.roulette-start.hidden{display:none!important}
+    .carddraw-confirm.hidden{display:none!important}
 
-    @media (max-width:900px){
-      :root{--cell:60px}
-      .app{padding:10px}
-      .game-layout{grid-template-columns:1fr}
-      .sidebar{grid-row:1}
-      .board-shell{grid-row:2}
-      .board-scroll{max-height:58vh}
-      .turn-card{
-        position:sticky;top:0;z-index:5;
-      }
-      .dice{width:82px;height:82px;font-size:40px;margin:8px auto}
-      .roll{min-height:52px}
+    .special-overlay{
+      position:fixed;
+      inset:0;
+      z-index:96;
+      display:grid;
+      place-items:center;
+      padding:18px;
+      background:rgba(15,23,42,.48);
     }
+    .special-card{
+      width:min(92vw,500px);
+      background:#fff;
+      border:1px solid var(--line);
+      border-top:8px solid #facc15;
+      border-radius:20px;
+      padding:24px;
+      text-align:center;
+      box-shadow:0 24px 70px rgba(15,23,42,.24);
+    }
+    .special-kicker{
+      font-size:14px;
+      font-weight:900;
+      color:#64748b;
+      margin-bottom:6px;
+    }
+    .special-title{
+      font-size:28px;
+      font-weight:950;
+      color:#854d0e;
+      margin-bottom:12px;
+    }
+    .special-effect{
+      padding:18px;
+      border-radius:14px;
+      background:#fef9c3;
+      border:1px solid #fde047;
+      color:#713f12;
+      font-size:24px;
+      font-weight:950;
+      margin:14px 0 18px;
+    }
+    .special-confirm{
+      width:100%;
+      min-height:54px;
+      border:0;
+      border-radius:14px;
+      background:#facc15;
+      color:#422006;
+      font-size:18px;
+      font-weight:950;
+    }
+
     @media (max-width:720px){
       .event-row{grid-template-columns:1fr 1fr}
       .event-row .event-name{grid-column:1 / -1}
@@ -533,7 +592,219 @@
       .remove-event{grid-column:1}
       .simple-row{grid-template-columns:1fr}
       .simple-row .remove-event{grid-column:1}
+      .card-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+      .carddraw-card{padding:16px}
     }
+  
+    /* =========================
+       PHASE 6 - MOBILE UX
+       ========================= */
+    html{
+      -webkit-text-size-adjust:100%;
+    }
+    body{
+      overscroll-behavior-y:contain;
+    }
+    button{
+      touch-action:manipulation;
+      -webkit-tap-highlight-color:transparent;
+    }
+    input,select{
+      font-size:16px;
+    }
+    .app{
+      padding-left:max(16px, env(safe-area-inset-left));
+      padding-right:max(16px, env(safe-area-inset-right));
+      padding-bottom:max(16px, env(safe-area-inset-bottom));
+    }
+    .board-scroll{
+      -webkit-overflow-scrolling:touch;
+      overscroll-behavior:contain;
+      scroll-padding:24px;
+    }
+    .mobile-turn-strip{
+      display:none;
+      position:sticky;
+      top:max(0px, env(safe-area-inset-top));
+      z-index:40;
+      margin-bottom:10px;
+      padding:10px 12px;
+      border:1px solid var(--line);
+      border-radius:14px;
+      background:rgba(255,255,255,.96);
+      -webkit-backdrop-filter:blur(10px);
+      backdrop-filter:blur(10px);
+      box-shadow:0 8px 22px rgba(15,23,42,.08);
+    }
+    .mobile-turn-top{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+      margin-bottom:5px;
+    }
+    .mobile-turn-player{
+      font-size:17px;
+      font-weight:950;
+      color:#334155;
+    }
+    .mobile-turn-position{
+      font-size:13px;
+      font-weight:850;
+      color:#64748b;
+      white-space:nowrap;
+    }
+    .mobile-turn-status{
+      font-size:13px;
+      line-height:1.45;
+      color:#475569;
+      overflow:hidden;
+      display:-webkit-box;
+      -webkit-line-clamp:2;
+      -webkit-box-orient:vertical;
+    }
+
+    @media (max-width:900px){
+      :root{--cell:58px}
+
+      .app{
+        padding:10px;
+        padding-left:max(10px, env(safe-area-inset-left));
+        padding-right:max(10px, env(safe-area-inset-right));
+        padding-bottom:max(12px, env(safe-area-inset-bottom));
+      }
+
+      .mobile-turn-strip{display:block}
+
+      .game-layout{
+        grid-template-columns:1fr;
+        gap:10px;
+      }
+      .sidebar{
+        grid-row:1;
+        gap:10px;
+      }
+      .board-shell{
+        grid-row:2;
+      }
+
+      .turn-card{
+        position:static;
+        display:grid;
+        grid-template-columns:minmax(0,1fr) 82px;
+        column-gap:10px;
+        align-items:center;
+        text-align:left;
+      }
+      .turn-card > .sub,
+      .turn-card > .turn-name,
+      .turn-card > .status{
+        grid-column:1;
+      }
+      .turn-card > .dice{
+        grid-column:2;
+        grid-row:1 / span 3;
+      }
+      .turn-card > .roll{
+        grid-column:1 / -1;
+      }
+      .turn-name{
+        font-size:21px;
+        margin:2px 0;
+      }
+      .dice{
+        width:76px;
+        height:76px;
+        margin:0;
+        font-size:38px;
+        border-radius:18px;
+      }
+      .status{
+        min-height:0;
+        margin-top:4px;
+        font-size:14px;
+      }
+      .roll{
+        min-height:56px;
+        font-size:19px;
+        position:sticky;
+        bottom:max(8px, env(safe-area-inset-bottom));
+        z-index:25;
+        box-shadow:0 7px 18px rgba(15,23,42,.12);
+      }
+
+      .player-list{
+        grid-template-columns:repeat(2,minmax(0,1fr));
+      }
+
+      .board-scroll{
+        max-height:64dvh;
+        padding:10px;
+      }
+
+      .game-over-card,
+      .event-card,
+      .carddraw-card,
+      .special-card{
+        max-height:calc(100dvh - 28px);
+        overflow:auto;
+      }
+    }
+
+    @media (max-width:520px){
+      :root{--cell:54px}
+
+      .setup{margin:10px auto}
+
+      .board-shell{padding:10px}
+      .board-header h2{font-size:18px}
+      .route-mark{
+        width:100%;
+        padding:8px 10px;
+        font-size:12px;
+      }
+      .board-scroll{
+        max-height:66dvh;
+      }
+
+      .player-list{
+        grid-template-columns:1fr 1fr;
+        gap:6px;
+      }
+      .player-card{
+        padding:8px;
+      }
+      .player-top{
+        font-size:13px;
+      }
+      .meta{
+        font-size:11px;
+      }
+
+      .game-over-card,
+      .event-card,
+      .carddraw-card,
+      .special-card{
+        width:calc(100vw - 20px);
+        padding:16px;
+        border-radius:16px;
+      }
+      .game-over-title,
+      .event-title,
+      .carddraw-title,
+      .special-title{
+        font-size:24px;
+      }
+
+      .event-complete,
+      .carddraw-confirm,
+      .special-confirm,
+      .primary,
+      .secondary{
+        min-height:52px;
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -541,7 +812,7 @@
     <section id="setupScreen" class="setup panel">
       <h1>210格棋盤遊戲</h1>
       <p class="sub">
-        Phase 4：加入機會／命運事件設定與輪盤抽取。普通事件與終點規則維持不變，特殊格效果仍留待後續階段。
+        Phase 6：針對 iPhone / 手機瀏覽器優化操作與版面。所有遊戲規則維持不變。
         事件、機會、命運、特殊格與正式勝負規則會在後續階段加入。
       </p>
 
@@ -580,7 +851,7 @@
         <div class="events-header">
           <div>
             <h2 class="chance-heading" style="margin-bottom:4px">機會事件設定</h2>
-            <div class="sub">最少 2 項、最多 10 項。踩到機會格後才會透過輪盤抽取。</div>
+            <div class="sub">最少 2 項、最多 10 項。踩到機會格後會出現 10 張蓋牌，由玩家自行選一張。</div>
           </div>
           <div style="display:flex;align-items:center;gap:8px">
             <span id="chanceCount" class="event-count chance-count">目前 2 / 10 項</span>
@@ -594,7 +865,7 @@
         <div class="events-header">
           <div>
             <h2 class="destiny-heading" style="margin-bottom:4px">命運事件設定</h2>
-            <div class="sub">最少 2 項、最多 10 項。踩到命運格後才會透過輪盤抽取。</div>
+            <div class="sub">最少 2 項、最多 10 項。踩到命運格後會出現 10 張蓋牌，由玩家自行選一張。</div>
           </div>
           <div style="display:flex;align-items:center;gap:8px">
             <span id="destinyCount" class="event-count destiny-count">目前 2 / 10 項</span>
@@ -603,7 +874,7 @@
         </div>
         <div id="destinyList" class="simple-list"></div>
         <div class="event-help">
-          如果不足 10 項，建立遊戲時會依輸入順序循環補足到 10 項，再打亂成輪盤內容。
+          如果不足 10 項，建立遊戲時會依輸入順序循環補足到 10 張。事件允許重複，同一內容可以出現在多張卡，也可以在不同回合再次被抽到。
         </div>
       </section>
 
@@ -611,6 +882,14 @@
     </section>
 
     <section id="gameScreen" class="hidden">
+      <div id="mobileTurnStrip" class="mobile-turn-strip">
+        <div class="mobile-turn-top">
+          <div id="mobileTurnPlayer" class="mobile-turn-player">—</div>
+          <div id="mobileTurnPosition" class="mobile-turn-position">場外</div>
+        </div>
+        <div id="mobileTurnStatus" class="mobile-turn-status">準備開始。</div>
+      </div>
+
       <div class="game-layout">
         <section class="board-shell panel">
           <div class="board-header">
@@ -650,13 +929,15 @@
             <strong>Phase 3</strong><br>
             普通事件會在建立遊戲時依權重固定分配到 180 個普通格；格子會直接顯示事件名稱與套用倍率後的數量。<br><br>
             <strong>Phase 4</strong><br>
-            機會／命運格會在玩家踩到後開啟對應輪盤，玩家按「開始抽取」才會隨機決定內容。<br><br>
-            <strong>尚未啟用</strong><br>
-            特殊步驟格目前仍只顯示外觀，不執行移動效果。
+            機會／命運格會在玩家踩到後顯示 10 張蓋牌；玩家自行點選其中一張，翻牌後才揭露事件內容。事件不會因為抽過就被移除。<br><br>
+            <strong>Phase 5</strong><br>
+            特殊步驟格現在會正式執行移動：+20、-20、回起點、+10、-10。<br>
+            特殊移動後仍可觸發普通／機會／命運事件。<br>
+            若新的落點又是特殊格，本回合不會再次觸發特殊移動。
           </section>
 
           <details class="panel debug-tools">
-            <summary>Phase 4 開發測試工具</summary>
+            <summary>Phase 6 開發測試工具</summary>
             <div class="legend" style="margin-top:8px">只用來快速測試終點規則，正式發布前可移除。</div>
             <div class="debug-grid">
               <button id="debugEnterBtn" type="button">目前玩家直接進場</button>
@@ -680,22 +961,25 @@
     </section>
   </main>
 
-  <section id="rouletteOverlay" class="roulette-overlay hidden" aria-modal="true" role="dialog">
-    <div id="rouletteCard" class="roulette-card">
-      <div id="rouletteKicker" class="roulette-kicker">第 1 格</div>
-      <div id="rouletteTitle" class="roulette-title">機會輪盤</div>
+  <section id="specialOverlay" class="special-overlay hidden" aria-modal="true" role="dialog">
+    <div class="special-card">
+      <div id="specialKicker" class="special-kicker">特殊步驟格</div>
+      <div class="special-title">觸發特殊效果</div>
+      <div id="specialEffectText" class="special-effect">前進20格</div>
+      <button id="specialConfirmBtn" class="special-confirm" type="button">確認並執行</button>
+    </div>
+  </section>
 
-      <div class="wheel-wrap">
-        <div class="wheel-pointer"></div>
-        <div id="rouletteWheel" class="wheel"></div>
-        <div class="wheel-center">GO</div>
-      </div>
+  <section id="cardDrawOverlay" class="carddraw-overlay hidden" aria-modal="true" role="dialog">
+    <div id="cardDrawCard" class="carddraw-card">
+      <div id="cardDrawKicker" class="carddraw-kicker">第 1 格</div>
+      <div id="cardDrawTitle" class="carddraw-title">機會抽卡</div>
+      <div class="carddraw-help">從下方 10 張蓋牌中選擇一張。選定後才會揭曉內容。</div>
 
-      <div id="rouletteItems" class="roulette-items"></div>
-      <div id="rouletteResult" class="roulette-result"></div>
+      <div id="cardGrid" class="card-grid"></div>
+      <div id="cardDrawResult" class="carddraw-result"></div>
 
-      <button id="rouletteStartBtn" class="roulette-start chance-btn" type="button">開始抽取</button>
-      <button id="rouletteConfirmBtn" class="roulette-confirm hidden" type="button">確認結果並結束回合</button>
+      <button id="cardDrawConfirmBtn" class="carddraw-confirm hidden" type="button">確認結果並結束回合</button>
     </div>
   </section>
 
@@ -766,16 +1050,22 @@
       boardEvents: {},
       chanceEvents: [],
       destinyEvents: [],
-      chanceWheel: [],
-      destinyWheel: [],
+      chanceCards: [],
+      destinyCards: [],
       pendingTurnEnd: false,
-      roulette: {
+      cardDraw: {
         type: null,
         playerId: null,
         tile: null,
-        spinning: false,
-        resultIndex: null,
-        rotation: 0
+        selectedIndex: null
+      },
+      turnAction: {
+        specialTriggered: false
+      },
+      pendingSpecial: {
+        playerId: null,
+        tile: null,
+        effect: null
       }
     };
 
@@ -823,15 +1113,20 @@
     const addDestinyBtn = document.getElementById("addDestinyBtn");
     const chanceList = document.getElementById("chanceList");
     const destinyList = document.getElementById("destinyList");
-    const rouletteOverlay = document.getElementById("rouletteOverlay");
-    const rouletteCard = document.getElementById("rouletteCard");
-    const rouletteKicker = document.getElementById("rouletteKicker");
-    const rouletteTitle = document.getElementById("rouletteTitle");
-    const rouletteWheel = document.getElementById("rouletteWheel");
-    const rouletteItems = document.getElementById("rouletteItems");
-    const rouletteResult = document.getElementById("rouletteResult");
-    const rouletteStartBtn = document.getElementById("rouletteStartBtn");
-    const rouletteConfirmBtn = document.getElementById("rouletteConfirmBtn");
+    const cardDrawOverlay = document.getElementById("cardDrawOverlay");
+    const cardDrawCard = document.getElementById("cardDrawCard");
+    const cardDrawKicker = document.getElementById("cardDrawKicker");
+    const cardDrawTitle = document.getElementById("cardDrawTitle");
+    const cardGrid = document.getElementById("cardGrid");
+    const cardDrawResult = document.getElementById("cardDrawResult");
+    const cardDrawConfirmBtn = document.getElementById("cardDrawConfirmBtn");
+    const specialOverlay = document.getElementById("specialOverlay");
+    const specialKicker = document.getElementById("specialKicker");
+    const specialEffectText = document.getElementById("specialEffectText");
+    const specialConfirmBtn = document.getElementById("specialConfirmBtn");
+    const mobileTurnPlayer = document.getElementById("mobileTurnPlayer");
+    const mobileTurnPosition = document.getElementById("mobileTurnPosition");
+    const mobileTurnStatus = document.getElementById("mobileTurnStatus");
 
     // =========================
     // SETUP
@@ -1026,7 +1321,7 @@
       });
     }
 
-    function buildTenItemWheel(items) {
+    function buildTenCardPool(items) {
       const filled = [];
       let index = 0;
 
@@ -1230,6 +1525,21 @@
       return `第 ${player.position} 格`;
     }
 
+    function syncMobileTurnUI() {
+      const current = state.players[state.currentPlayerIndex];
+
+      if (!current) {
+        mobileTurnPlayer.textContent = "—";
+        mobileTurnPosition.textContent = "場外";
+        mobileTurnStatus.textContent = status.textContent || "準備開始。";
+        return;
+      }
+
+      mobileTurnPlayer.textContent = `${current.name} 的回合`;
+      mobileTurnPosition.textContent = playerLocationText(current);
+      mobileTurnStatus.textContent = status.textContent || "";
+    }
+
     function renderPlayers() {
       document.querySelectorAll(".tokens").forEach(el => el.innerHTML = "");
 
@@ -1271,6 +1581,7 @@
 
       const current = state.players[state.currentPlayerIndex];
       turnName.textContent = current ? current.name : "—";
+      syncMobileTurnUI();
     }
 
     function scrollToCurrentPlayer() {
@@ -1281,6 +1592,202 @@
       if (tile) {
         tile.scrollIntoView({ behavior: "smooth", block: "center", inline: "center" });
       }
+    }
+
+    // =========================
+    // SPECIAL TILE SYSTEM
+    // =========================
+    function getSpecialEffectByTile(tileNumber) {
+      if (getTileVisualType(tileNumber) !== "special") return null;
+
+      // 每區第 21、42 格為特殊格，共 10 格。
+      // 依全棋盤出現順序套用：
+      // +20, -20, 回起點, +10, -10，再重複一次。
+      const specialTiles = [];
+      for (let tile = 1; tile <= GAME_CONFIG.TOTAL_TILES; tile++) {
+        if (getTileVisualType(tile) === "special") specialTiles.push(tile);
+      }
+
+      const index = specialTiles.indexOf(tileNumber);
+      const effects = [
+        { type: "forward", amount: 20, label: "前進20格" },
+        { type: "backward", amount: 20, label: "後退20格" },
+        { type: "start", amount: 0, label: "回到起點" },
+        { type: "forward", amount: 10, label: "前進10格" },
+        { type: "backward", amount: 10, label: "後退10格" },
+        { type: "forward", amount: 20, label: "前進20格" },
+        { type: "backward", amount: 20, label: "後退20格" },
+        { type: "start", amount: 0, label: "回到起點" },
+        { type: "forward", amount: 10, label: "前進10格" },
+        { type: "backward", amount: 10, label: "後退10格" }
+      ];
+
+      return index >= 0 ? effects[index] : null;
+    }
+
+    async function resolveLanding(player, allowSpecial = true) {
+      const position = player.position;
+
+      if (position === GAME_CONFIG.END_POSITION) {
+        renderPlayers();
+        scrollToPlayer(player);
+        await delay(350);
+        finishExactWin(player);
+        state.rolling = false;
+        return "gameover";
+      }
+
+      if (position < 1 || position > GAME_CONFIG.TOTAL_TILES) {
+        return "continue";
+      }
+
+      const tileType = getTileVisualTypeByNumber(position);
+
+      if (tileType === "normal") {
+        await delay(400);
+        openNormalEvent(player);
+        return "waiting";
+      }
+
+      if (tileType === "chance" || tileType === "destiny") {
+        await delay(400);
+        openCardDraw(tileType, player);
+        return "waiting";
+      }
+
+      if (tileType === "special") {
+        if (!allowSpecial || state.turnAction.specialTriggered) {
+          status.textContent = `${player.name} 落在特殊格，但本回合已觸發過特殊移動，因此不再執行第二次特殊效果。`;
+          return "continue";
+        }
+
+        const effect = getSpecialEffectByTile(position);
+        if (!effect) return "continue";
+
+        state.pendingSpecial.playerId = player.id;
+        state.pendingSpecial.tile = position;
+        state.pendingSpecial.effect = effect;
+
+        specialKicker.textContent = `第 ${position} 格｜特殊步驟格`;
+        specialEffectText.textContent = effect.label;
+        specialOverlay.classList.remove("hidden");
+        rollBtn.disabled = true;
+
+        return "waiting";
+      }
+
+      return "continue";
+    }
+
+    async function confirmAndExecuteSpecial() {
+      if (!state.pendingSpecial.effect || state.gameOver) return;
+
+      const player = state.players.find(p => p.id === state.pendingSpecial.playerId);
+      const effect = state.pendingSpecial.effect;
+      if (!player) return;
+
+      specialConfirmBtn.disabled = true;
+      specialOverlay.classList.add("hidden");
+
+      state.turnAction.specialTriggered = true;
+      const from = player.position;
+
+      state.pendingSpecial.playerId = null;
+      state.pendingSpecial.tile = null;
+      state.pendingSpecial.effect = null;
+
+      if (effect.type === "start") {
+        player.position = 0;
+        renderPlayers();
+        scrollToPlayer(player);
+        status.textContent = `${player.name} 已回到起點。`;
+        await finishTurnAfterSpecial();
+        specialConfirmBtn.disabled = false;
+        return;
+      }
+
+      if (effect.type === "backward") {
+        player.position = Math.max(0, from - effect.amount);
+        renderPlayers();
+        scrollToPlayer(player);
+        status.textContent = `${player.name} 從第 ${from} 格${effect.label}，移動到${player.position === 0 ? "起點" : `第 ${player.position} 格`}。`;
+
+        if (player.position >= 1) {
+          const result = await resolveLanding(player, false);
+          if (result === "waiting" || result === "gameover") {
+            specialConfirmBtn.disabled = false;
+            return;
+          }
+        }
+
+        await finishTurnAfterSpecial();
+        specialConfirmBtn.disabled = false;
+        return;
+      }
+
+      if (effect.type === "forward") {
+        const target = from + effect.amount;
+
+        if (target === GAME_CONFIG.END_POSITION) {
+          player.position = GAME_CONFIG.END_POSITION;
+          renderPlayers();
+          scrollToPlayer(player);
+          status.textContent = `${player.name} 因特殊移動精準抵達終點 211！`;
+          await delay(350);
+          finishExactWin(player);
+          state.rolling = false;
+          specialConfirmBtn.disabled = false;
+          return;
+        }
+
+        if (target > GAME_CONFIG.END_POSITION) {
+          player.position = 0;
+          player.overshoots += 1;
+          renderPlayers();
+          scrollToPlayer(player);
+          status.textContent =
+            `${player.name} 因特殊移動超過終點，因此回到起點。` +
+            `目前失敗次數 ${player.overshoots} / ${GAME_CONFIG.MAX_OVERSHOOTS}。`;
+
+          if (player.overshoots >= GAME_CONFIG.MAX_OVERSHOOTS) {
+            await delay(350);
+            finishFiveOvershoots(player);
+            state.rolling = false;
+            specialConfirmBtn.disabled = false;
+            return;
+          }
+
+          await finishTurnAfterSpecial();
+          specialConfirmBtn.disabled = false;
+          return;
+        }
+
+        player.position = target;
+        renderPlayers();
+        scrollToPlayer(player);
+        status.textContent = `${player.name} 從第 ${from} 格${effect.label}，移動到第 ${player.position} 格。`;
+
+        const result = await resolveLanding(player, false);
+        if (result === "waiting" || result === "gameover") {
+          specialConfirmBtn.disabled = false;
+          return;
+        }
+
+        await finishTurnAfterSpecial();
+        specialConfirmBtn.disabled = false;
+      }
+    }
+
+    async function finishTurnAfterSpecial() {
+      await delay(500);
+      nextTurn();
+      state.turnAction.specialTriggered = false;
+      renderPlayers();
+      state.rolling = false;
+      rollBtn.disabled = false;
+
+      const nextPlayer = state.players[state.currentPlayerIndex];
+      status.textContent = `${nextPlayer.name} 的回合。`;
     }
 
     // =========================
@@ -1338,6 +1845,7 @@
       state.pendingTurnEnd = false;
 
       nextTurn();
+      state.turnAction.specialTriggered = false;
       renderPlayers();
 
       state.rolling = false;
@@ -1347,116 +1855,100 @@
     }
 
     // =========================
-    // CHANCE / DESTINY ROULETTE
+    // CHANCE / DESTINY CARD DRAW
     // =========================
-    function getWheelItems(type) {
-      return type === "chance" ? state.chanceWheel : state.destinyWheel;
+    function getCardPool(type) {
+      return type === "chance" ? state.chanceCards : state.destinyCards;
     }
 
-    function buildWheelBackground(type) {
-      const colors = type === "chance"
-        ? ["#ef4444", "#f87171", "#dc2626", "#fb7185", "#b91c1c",
-           "#fca5a5", "#e11d48", "#f43f5e", "#991b1b", "#fecaca"]
-        : ["#3b82f6", "#60a5fa", "#2563eb", "#38bdf8", "#1d4ed8",
-           "#93c5fd", "#0284c7", "#0ea5e9", "#1e40af", "#bfdbfe"];
-
-      const segments = colors.map((color, i) => {
-        const start = i * 36;
-        const end = start + 36;
-        return `${color} ${start}deg ${end}deg`;
-      });
-      rouletteWheel.style.background = `conic-gradient(${segments.join(",")})`;
+    function shuffledCopy(items) {
+      const copy = [...items];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
     }
 
-    function openRoulette(type, player) {
-      const items = getWheelItems(type);
+    function openCardDraw(type, player) {
+      const cards = shuffledCopy(getCardPool(type));
 
-      state.roulette.type = type;
-      state.roulette.playerId = player.id;
-      state.roulette.tile = player.position;
-      state.roulette.spinning = false;
-      state.roulette.resultIndex = null;
+      state.cardDraw.type = type;
+      state.cardDraw.playerId = player.id;
+      state.cardDraw.tile = player.position;
+      state.cardDraw.selectedIndex = null;
 
-      rouletteCard.classList.remove("roulette-theme-chance", "roulette-theme-destiny");
-      rouletteCard.classList.add(type === "chance" ? "roulette-theme-chance" : "roulette-theme-destiny");
+      cardDrawCard.classList.remove("carddraw-theme-chance", "carddraw-theme-destiny");
+      cardDrawCard.classList.add(type === "chance" ? "carddraw-theme-chance" : "carddraw-theme-destiny");
 
-      rouletteKicker.textContent = `第 ${player.position} 格`;
-      rouletteTitle.textContent = type === "chance" ? "機會輪盤" : "命運輪盤";
-      rouletteStartBtn.textContent = "開始抽取";
-      rouletteStartBtn.className = `roulette-start ${type === "chance" ? "chance-btn" : "destiny-btn"}`;
-      rouletteStartBtn.classList.remove("hidden");
-      rouletteConfirmBtn.classList.add("hidden");
-      rouletteResult.classList.remove("show");
-      rouletteResult.textContent = "";
-      rouletteItems.innerHTML = "";
+      cardDrawKicker.textContent = `第 ${player.position} 格`;
+      cardDrawTitle.textContent = type === "chance" ? "機會抽卡" : "命運抽卡";
+      cardDrawResult.textContent = "";
+      cardDrawResult.classList.remove("show");
+      cardDrawConfirmBtn.classList.add("hidden");
+      cardGrid.innerHTML = "";
 
-      items.forEach((item, index) => {
-        const chip = document.createElement("span");
-        chip.className = "roulette-chip";
-        chip.textContent = `${index + 1}. ${item}`;
-        rouletteItems.appendChild(chip);
-      });
+      cards.forEach((content, index) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "draw-card";
+        button.dataset.index = String(index);
+        button.dataset.content = content;
+        button.setAttribute("aria-label", `第 ${index + 1} 張蓋牌`);
 
-      buildWheelBackground(type);
-      rouletteWheel.style.transition = "none";
-      rouletteWheel.style.transform = `rotate(${state.roulette.rotation}deg)`;
-      requestAnimationFrame(() => {
-        rouletteWheel.style.transition = "transform 3.2s cubic-bezier(.12,.78,.12,1)";
+        button.innerHTML = `
+          <span class="draw-card-inner">
+            <span class="draw-card-face draw-card-front ${type === "chance" ? "chance-back" : "destiny-back"}"></span>
+            <span class="draw-card-face draw-card-back">${escapeHtml(content)}</span>
+          </span>
+        `;
+
+        button.addEventListener("click", () => selectDrawCard(button));
+        cardGrid.appendChild(button);
       });
 
       rollBtn.disabled = true;
-      rouletteOverlay.classList.remove("hidden");
+      cardDrawOverlay.classList.remove("hidden");
     }
 
-    async function startRouletteSpin() {
-      if (state.roulette.spinning || state.gameOver) return;
+    function selectDrawCard(selectedCard) {
+      if (state.cardDraw.selectedIndex !== null || state.gameOver) return;
 
-      const items = getWheelItems(state.roulette.type);
-      if (!items.length) return;
+      const allCards = [...cardGrid.querySelectorAll(".draw-card")];
+      const selectedIndex = Number(selectedCard.dataset.index);
+      const content = selectedCard.dataset.content || "";
 
-      state.roulette.spinning = true;
-      rouletteStartBtn.disabled = true;
+      state.cardDraw.selectedIndex = selectedIndex;
 
-      const resultIndex = Math.floor(Math.random() * items.length);
-      state.roulette.resultIndex = resultIndex;
+      allCards.forEach((card, index) => {
+        card.disabled = true;
+        if (index === selectedIndex) {
+          card.classList.add("revealed", "selected");
+          card.classList.add(state.cardDraw.type === "chance" ? "chance-selected" : "destiny-selected");
+        } else {
+          card.classList.add("dimmed");
+        }
+      });
 
-      const segmentAngle = 360 / items.length;
-      const segmentCenter = resultIndex * segmentAngle + segmentAngle / 2;
-
-      const current = state.roulette.rotation % 360;
-      const targetMod = (360 - segmentCenter) % 360;
-      const deltaToTarget = (targetMod - current + 360) % 360;
-      const extraTurns = 5 * 360;
-
-      state.roulette.rotation += extraTurns + deltaToTarget;
-      rouletteWheel.style.transform = `rotate(${state.roulette.rotation}deg)`;
-
-      await delay(3300);
-
-      const result = items[resultIndex];
-      rouletteResult.textContent = result;
-      rouletteResult.classList.add("show");
-      rouletteStartBtn.classList.add("hidden");
-      rouletteConfirmBtn.classList.remove("hidden");
-      rouletteStartBtn.disabled = false;
-      state.roulette.spinning = false;
+      setTimeout(() => {
+        cardDrawResult.textContent = content;
+        cardDrawResult.classList.add("show");
+        cardDrawConfirmBtn.classList.remove("hidden");
+      }, 520);
     }
 
-    function confirmRouletteAndEndTurn() {
-      if (state.roulette.spinning || state.gameOver || state.roulette.resultIndex === null) return;
+    function confirmCardDrawAndEndTurn() {
+      if (state.cardDraw.selectedIndex === null || state.gameOver) return;
 
-      rouletteOverlay.classList.add("hidden");
+      cardDrawOverlay.classList.add("hidden");
 
-      const currentPlayer = state.players[state.currentPlayerIndex];
-      const typeLabel = state.roulette.type === "chance" ? "機會" : "命運";
-      status.textContent = `${currentPlayer.name} 已完成${typeLabel}抽取。`;
-
-      state.roulette.type = null;
-      state.roulette.playerId = null;
-      state.roulette.tile = null;
-      state.roulette.resultIndex = null;
+      state.cardDraw.type = null;
+      state.cardDraw.playerId = null;
+      state.cardDraw.tile = null;
+      state.cardDraw.selectedIndex = null;
 
       nextTurn();
+      state.turnAction.specialTriggered = false;
       renderPlayers();
       state.rolling = false;
       rollBtn.disabled = false;
@@ -1546,16 +2038,9 @@
           renderPlayers();
           scrollToPlayer(player);
 
-          if (shouldTriggerNormalEvent(player.position)) {
-            await delay(450);
-            openNormalEvent(player);
-            return;
-          }
+          const landingResult = await resolveLanding(player, true);
 
-          const tileType = getTileVisualTypeByNumber(player.position);
-          if (tileType === "chance" || tileType === "destiny") {
-            await delay(450);
-            openRoulette(tileType, player);
+          if (landingResult === "waiting" || landingResult === "gameover") {
             return;
           }
         }
@@ -1566,6 +2051,7 @@
       await delay(650);
 
       nextTurn();
+      state.turnAction.specialTriggered = false;
       renderPlayers();
 
       state.rolling = false;
@@ -1611,9 +2097,15 @@
     function scrollToPlayer(player) {
       if (!player || player.position < 0) return;
       const tile = document.getElementById(`tile-${player.position}`);
-      if (tile) {
-        tile.scrollIntoView({ behavior: "smooth", block: "center", inline: "center" });
-      }
+      if (!tile) return;
+
+      requestAnimationFrame(() => {
+        tile.scrollIntoView({
+          behavior: "smooth",
+          block: "center",
+          inline: "center"
+        });
+      });
     }
 
     // =========================
@@ -1625,8 +2117,8 @@
         state.normalEvents = collectNormalEvents();
         state.chanceEvents = collectSimpleEvents("chance");
         state.destinyEvents = collectSimpleEvents("destiny");
-        state.chanceWheel = buildTenItemWheel(state.chanceEvents);
-        state.destinyWheel = buildTenItemWheel(state.destinyEvents);
+        state.chanceCards = buildTenCardPool(state.chanceEvents);
+        state.destinyCards = buildTenCardPool(state.destinyEvents);
         beginFreshGame();
       } catch (error) {
         alert(error.message || "遊戲設定有錯誤，請檢查後再試一次。");
@@ -1646,8 +2138,10 @@
       state.gameOver = false;
       state.forcedDice = null;
       state.pendingTurnEnd = false;
+      state.turnAction.specialTriggered = false;
 
-      rouletteOverlay.classList.add("hidden");
+      specialOverlay.classList.add("hidden");
+      cardDrawOverlay.classList.add("hidden");
       eventOverlay.classList.add("hidden");
       hideGameOver();
 
@@ -1676,8 +2170,10 @@
       state.gameOver = false;
       state.forcedDice = null;
       state.pendingTurnEnd = false;
+      state.turnAction.specialTriggered = false;
 
-      rouletteOverlay.classList.add("hidden");
+      specialOverlay.classList.add("hidden");
+      cardDrawOverlay.classList.add("hidden");
       eventOverlay.classList.add("hidden");
       hideGameOver();
       gameScreen.classList.add("hidden");
@@ -1743,6 +2239,15 @@
       return escapeHtml(text);
     }
 
+    const statusObserver = new MutationObserver(() => {
+      syncMobileTurnUI();
+    });
+    statusObserver.observe(status, {
+      childList: true,
+      characterData: true,
+      subtree: true
+    });
+
     // =========================
     // EVENTS
     // =========================
@@ -1773,8 +2278,8 @@
     });
 
     eventCompleteBtn.addEventListener("click", closeNormalEventAndEndTurn);
-    rouletteStartBtn.addEventListener("click", startRouletteSpin);
-    rouletteConfirmBtn.addEventListener("click", confirmRouletteAndEndTurn);
+    cardDrawConfirmBtn.addEventListener("click", confirmCardDrawAndEndTurn);
+    specialConfirmBtn.addEventListener("click", confirmAndExecuteSpecial);
     startBtn.addEventListener("click", startGame);
     rollBtn.addEventListener("click", handleRoll);
     resetBtn.addEventListener("click", resetGame);

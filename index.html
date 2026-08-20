@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>210格棋盤遊戲 - Phase 3</title>
+  <title>210格棋盤遊戲 - Phase 3.1</title>
   <style>
     :root{
       --bg:#ffffff;
@@ -268,6 +268,38 @@
       color:var(--muted);
       line-height:1.6;
     }
+    .event-count{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      min-width:78px;
+      padding:6px 10px;
+      border-radius:999px;
+      background:#e0f2fe;
+      color:#075985;
+      font-size:14px;
+      font-weight:950;
+      white-space:nowrap;
+    }
+    .normal-event-label{
+      position:absolute;
+      left:4px;
+      right:4px;
+      top:20px;
+      bottom:4px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      text-align:center;
+      font-size:10px;
+      line-height:1.18;
+      font-weight:900;
+      color:#334155;
+      overflow:hidden;
+      word-break:break-word;
+      padding:2px;
+      pointer-events:none;
+    }
 
     .event-overlay{
       position:fixed;
@@ -391,12 +423,16 @@
             <h2 style="margin-bottom:4px">普通事件設定</h2>
             <div class="sub">最少 2 項、最多 10 項。只有普通格會觸發這些事件。</div>
           </div>
-          <button id="addEventBtn" class="add-event" type="button">＋ 新增事件</button>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span id="eventCount" class="event-count">目前 2 / 10 項</span>
+            <button id="addEventBtn" class="add-event" type="button">＋ 新增事件</button>
+          </div>
         </div>
 
         <div id="eventsList" class="events-list"></div>
         <div class="event-help">
           權重不需要加總為 100。例如權重 5、3、2，系統會自動視為 50%、30%、20%。<br>
+          建立遊戲時，180 個普通格會依權重先完成固定分配；棋盤會直接顯示該格事件。<br>
           實際執行數量 = 基礎數量 × 所在區域倍率。
         </div>
       </section>
@@ -442,7 +478,7 @@
             回到起點後仍為「已進場」，不必重新擲到 6。<br>
             任一玩家失敗次數達 5：該玩家失敗，其餘玩家共同獲勝。<br><br>
             <strong>Phase 3</strong><br>
-            普通格現在會依權重隨機觸發普通事件，並套用所在區域倍率。<br><br>
+            普通事件會在建立遊戲時依權重固定分配到 180 個普通格；格子會直接顯示事件名稱與套用倍率後的數量。<br><br>
             <strong>尚未啟用</strong><br>
             機會、命運與特殊步驟格目前僅顯示外觀，不執行事件效果。
           </section>
@@ -536,6 +572,7 @@
       gameOver: false,
       forcedDice: null,
       normalEvents: [],
+      boardEvents: {},
       pendingTurnEnd: false
     };
 
@@ -566,6 +603,7 @@
     const debugFourFailsBtn = document.getElementById("debugFourFailsBtn");
     const debugForcedDice = document.getElementById("debugForcedDice");
     const addEventBtn = document.getElementById("addEventBtn");
+    const eventCount = document.getElementById("eventCount");
     const eventsList = document.getElementById("eventsList");
     const eventOverlay = document.getElementById("eventOverlay");
     const eventKicker = document.getElementById("eventKicker");
@@ -609,10 +647,18 @@
       return defaults[index] || { name: "", baseAmount: 1, unit: "次", weight: 1, description: "" };
     }
 
+    function updateEventCount() {
+      const count = eventsList.children.length;
+      eventCount.textContent = `目前 ${count} / 10 項`;
+      addEventBtn.disabled = count >= 10;
+      addEventBtn.style.opacity = count >= 10 ? "0.5" : "1";
+    }
+
     function renderEventEditor(initialCount = null) {
       if (initialCount !== null) {
         eventsList.innerHTML = "";
         for (let i = 0; i < initialCount; i++) addEventRow(makeDefaultEvent(i));
+        updateEventCount();
         return;
       }
 
@@ -620,6 +666,7 @@
         addEventRow(makeDefaultEvent(0));
         addEventRow(makeDefaultEvent(1));
       }
+      updateEventCount();
     }
 
     function addEventRow(data = makeDefaultEvent(99)) {
@@ -658,9 +705,11 @@
           return;
         }
         row.remove();
+        updateEventCount();
       });
 
       eventsList.appendChild(row);
+      updateEventCount();
     }
 
     function collectNormalEvents() {
@@ -767,6 +816,29 @@
       return index >= 0 ? SPECIAL_TILE_CONTENTS[index] : "";
     }
 
+    function assignNormalEventsToBoard() {
+      state.boardEvents = {};
+
+      for (let tileNumber = 1; tileNumber <= GAME_CONFIG.TOTAL_TILES; tileNumber++) {
+        if (getTileVisualType(tileNumber) !== "normal") continue;
+
+        const selected = pickWeightedEvent(state.normalEvents);
+        const multiplier = getZone(tileNumber);
+
+        state.boardEvents[tileNumber] = {
+          ...selected,
+          multiplier,
+          finalAmount: selected.baseAmount * multiplier
+        };
+      }
+    }
+
+    function getNormalTileDisplay(tileNumber) {
+      const event = state.boardEvents[tileNumber];
+      if (!event) return "";
+      return `${event.name}<br>${formatAmount(event.finalAmount)}${escapeHtml(event.unit)}`;
+    }
+
     function renderBoard() {
       board.innerHTML = "";
 
@@ -811,9 +883,15 @@
           cell.dataset.visualType = visualType;
           cell.style.gridRow = String(row + 2);
           cell.style.gridColumn = String(visualCol + 1);
+          const normalEventLabel =
+            visualType === "normal"
+              ? `<span class="normal-event-label">${getNormalTileDisplay(tileNumber)}</span>`
+              : "";
+
           cell.innerHTML = `
             <span class="n">${tileNumber}</span>
             ${typeLabel ? `<span class="tile-type">${typeLabel}</span>` : ""}
+            ${normalEventLabel}
             <div class="tokens"></div>
           `;
           board.appendChild(cell);
@@ -926,16 +1004,18 @@
     }
 
     function openNormalEvent(player) {
-      const event = pickWeightedEvent(state.normalEvents);
-      const multiplier = getZone(player.position);
-      const finalAmount = event.baseAmount * multiplier;
+      const event = state.boardEvents[player.position];
+      if (!event) {
+        console.warn("找不到此普通格的事件設定：", player.position);
+        return;
+      }
 
-      eventKicker.textContent = `第 ${player.position} 格｜區域 ${multiplier}`;
+      eventKicker.textContent = `第 ${player.position} 格｜區域 ${event.multiplier}`;
       eventTitle.textContent = event.name;
       eventTile.textContent = `第 ${player.position} 格`;
-      eventMultiplier.textContent = `×${multiplier}`;
+      eventMultiplier.textContent = `×${event.multiplier}`;
       eventBaseAmount.textContent = `${formatAmount(event.baseAmount)} ${event.unit}`;
-      eventFinalAmount.textContent = `${formatAmount(finalAmount)} ${event.unit}`;
+      eventFinalAmount.textContent = `${formatAmount(event.finalAmount)} ${event.unit}`;
       eventDescription.textContent = event.description || "請完成本次指定事件。";
 
       state.pendingTurnEnd = true;
@@ -1131,6 +1211,8 @@
 
       eventOverlay.classList.add("hidden");
       hideGameOver();
+
+      assignNormalEventsToBoard();
       renderBoard();
       renderPlayers();
 
@@ -1230,6 +1312,7 @@
         return;
       }
       addEventRow();
+      updateEventCount();
     });
     eventCompleteBtn.addEventListener("click", closeNormalEventAndEndTurn);
     startBtn.addEventListener("click", startGame);

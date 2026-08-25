@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-  <title>210格棋盤遊戲 - Phase 6.1 骰子置中修正</title>
+  <title>今晚別想逃</title>
   <style>
     :root{
       --bg:#ffffff;
@@ -30,7 +30,7 @@
       --special:#ffd54f;
       --start-end:#e7d3bd;
 
-      --cell:64px;
+      --cell:77px;
     }
     *{box-sizing:border-box}
     html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif}
@@ -103,17 +103,34 @@
     }
     .cell{
       position:relative;border:1px solid #cbd5e1;border-radius:10px;
-      display:flex;align-items:flex-start;justify-content:flex-start;
+      display:block;
       padding:6px;overflow:hidden;
       color:#334155;
     }
-    .cell .n{font-size:12px;color:#475569;font-weight:800}
+    .cell .n{
+      position:absolute;
+      top:5px;
+      left:50%;
+      transform:translateX(-50%);
+      z-index:4;
+      width:calc(100% - 10px);
+      text-align:center;
+      font-size:19.5px;
+      line-height:1;
+      color:#475569;
+      font-weight:900;
+      pointer-events:none;
+    }
     .cell .tile-type{
       position:absolute;
-      inset:0;
-      display:grid;
-      place-items:center;
-      padding:12px 4px 4px;
+      left:5px;
+      right:5px;
+      bottom:5px;
+      z-index:4;
+      display:flex;
+      align-items:flex-end;
+      justify-content:center;
+      min-height:20px;
       pointer-events:none;
       text-align:center;
       line-height:1.15;
@@ -122,7 +139,7 @@
       color:#475569;
     }
     .start-cell,.end-cell{
-      align-items:center;justify-content:center;text-align:center;font-weight:900;border-width:2px;
+      display:flex;align-items:center;justify-content:center;text-align:center;font-weight:900;border-width:2px;
     }
     .start-cell,.end-cell{background:var(--start-end);border-color:#b9936c;color:#5f4633}
     .start-cell .label,.end-cell .label{font-size:14px;line-height:1.15}
@@ -152,12 +169,27 @@
     .chance-cell .tile-type,.destiny-cell .tile-type{color:#ffffff}
     .special-cell .tile-type{color:#5b4300}
     .tokens{
-      position:absolute;left:4px;right:4px;bottom:4px;display:flex;gap:3px;flex-wrap:wrap;
+      position:absolute;
+      inset:0;
+      z-index:3;
+      display:grid;
+      place-items:center;
+      pointer-events:none;
     }
     .token{
-      width:18px;height:18px;border-radius:50%;border:2px solid white;
-      display:grid;place-items:center;font-size:9px;font-weight:900;color:white;
-      box-shadow:0 2px 5px rgba(0,0,0,.35);
+      grid-area:1 / 1;
+      width:70%;
+      height:70%;
+      max-width:calc(var(--cell) * .7);
+      max-height:calc(var(--cell) * .7);
+      border-radius:50%;
+      border:3px solid white;
+      display:grid;
+      place-items:center;
+      font-size:clamp(14px, calc(var(--cell) * .22), 18px);
+      font-weight:950;
+      color:white;
+      box-shadow:0 4px 10px rgba(0,0,0,.35);
     }
 
     .sidebar{display:grid;gap:12px;align-content:start}
@@ -205,12 +237,6 @@
     .winner-badge{
       display:inline-block;padding:2px 8px;border-radius:999px;
       background:#dcfce7;color:#166534;font-weight:900;
-    }
-    .debug-tools summary{cursor:pointer;font-weight:900;color:#475569}
-    .debug-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
-    .debug-grid button,.debug-grid select{
-      min-height:42px;border-radius:10px;border:1px solid var(--line);
-      background:#fff;color:#334155;padding:8px;
     }
     .failure-count{font-weight:900;color:#b45309}
 
@@ -283,16 +309,16 @@
     }
     .normal-event-label{
       position:absolute;
-      left:4px;
-      right:4px;
-      top:20px;
-      bottom:4px;
+      left:5px;
+      right:5px;
+      bottom:5px;
+      z-index:4;
       display:flex;
-      align-items:center;
+      align-items:flex-end;
       justify-content:center;
       text-align:center;
-      font-size:10px;
-      line-height:1.18;
+      font-size:11px;
+      line-height:1.15;
       font-weight:900;
       color:#334155;
       overflow:hidden;
@@ -597,7 +623,7 @@
     }
   
     /* =========================
-       PHASE 6 - MOBILE UX
+       MOBILE UX
        ========================= */
     html{
       -webkit-text-size-adjust:100%;
@@ -622,50 +648,9 @@
       overscroll-behavior:contain;
       scroll-padding:24px;
     }
-    .mobile-turn-strip{
-      display:none;
-      position:sticky;
-      top:max(0px, env(safe-area-inset-top));
-      z-index:40;
-      margin-bottom:10px;
-      padding:10px 12px;
-      border:1px solid var(--line);
-      border-radius:14px;
-      background:rgba(255,255,255,.96);
-      -webkit-backdrop-filter:blur(10px);
-      backdrop-filter:blur(10px);
-      box-shadow:0 8px 22px rgba(15,23,42,.08);
-    }
-    .mobile-turn-top{
-      display:flex;
-      justify-content:space-between;
-      align-items:center;
-      gap:10px;
-      margin-bottom:5px;
-    }
-    .mobile-turn-player{
-      font-size:17px;
-      font-weight:950;
-      color:#334155;
-    }
-    .mobile-turn-position{
-      font-size:13px;
-      font-weight:850;
-      color:#64748b;
-      white-space:nowrap;
-    }
-    .mobile-turn-status{
-      font-size:13px;
-      line-height:1.45;
-      color:#475569;
-      overflow:hidden;
-      display:-webkit-box;
-      -webkit-line-clamp:2;
-      -webkit-box-orient:vertical;
-    }
 
     @media (max-width:900px){
-      :root{--cell:58px}
+      :root{--cell:70px}
 
       .app{
         padding:10px;
@@ -674,7 +659,6 @@
         padding-bottom:max(12px, env(safe-area-inset-bottom));
       }
 
-      .mobile-turn-strip{display:block}
 
       .game-layout{
         grid-template-columns:1fr;
@@ -752,7 +736,7 @@
     }
 
     @media (max-width:520px){
-      :root{--cell:54px}
+      :root{--cell:65px}
 
       .setup{margin:10px auto}
 
@@ -805,53 +789,627 @@
       }
     }
 
-  
-    /* Phase 6.1 - iPhone dice alignment fix */
+    /* Mobile dice centered layout */
     @media (max-width:900px){
-      .turn-card > .dice{
-        grid-column:2;
-        grid-row:1 / span 3;
-        justify-self:center;
-        align-self:center;
-        place-self:center;
+      .turn-card{
+        display:flex !important;
+        flex-direction:column;
+        align-items:center;
+        justify-content:center;
+        text-align:center;
+        gap:6px;
       }
 
-      .turn-card{
-        grid-template-columns:minmax(0,1fr) 96px;
+      .turn-card > .sub,
+      .turn-card > .turn-name,
+      .turn-card > .dice,
+      .turn-card > .roll,
+      .turn-card > .status{
+        width:100%;
+        grid-column:auto !important;
+        grid-row:auto !important;
+      }
+
+      .turn-card > .dice{
+        width:84px;
+        height:84px;
+        margin:6px auto 8px;
+        align-self:center !important;
+        justify-self:center !important;
+        place-self:auto !important;
+        flex:0 0 auto;
       }
 
       .dice{
-        display:grid;
-        place-items:center;
+        display:flex !important;
+        align-items:center !important;
+        justify-content:center !important;
         text-align:center;
         line-height:1;
+      }
+
+      .turn-card > .roll{
+        width:100%;
+      }
+
+      .turn-card > .status{
+        text-align:center;
       }
     }
 
     @media (max-width:520px){
-      .turn-card{
-        grid-template-columns:minmax(0,1fr) 88px;
+      .turn-card > .dice{
+        width:80px;
+        height:80px;
+      }
+    }
+
+  
+    /* Mobile / desktop game screen order */
+    .mobile-game-order{
+      display:grid;
+      gap:12px;
+    }
+
+    .mobile-order-reset #resetBtn{
+      width:100%;
+      min-height:50px;
+    }
+
+    .mobile-order-reset,
+    .mobile-order-players,
+    .mobile-order-dice,
+    .mobile-order-board{
+      min-width:0;
+    }
+
+    @media (min-width:901px){
+      .mobile-game-order{
+        grid-template-columns:minmax(0,1fr) 320px;
+        align-items:start;
       }
 
-      .dice{
-        width:76px;
-        height:76px;
+      .mobile-order-board{
+        grid-column:1;
+        grid-row:1 / span 3;
       }
+
+      .mobile-order-reset,
+      .mobile-order-players,
+      .mobile-order-dice{
+        grid-column:2;
+      }
+
+      .mobile-order-reset{grid-row:1}
+      .mobile-order-players{grid-row:2}
+      .mobile-order-dice{grid-row:3}
+    }
+
+    @media (max-width:900px){
+      .mobile-game-order{
+        display:flex;
+        flex-direction:column;
+        gap:10px;
+      }
+
+      .mobile-order-reset{order:1}
+      .mobile-order-players{order:2}
+      .mobile-order-dice{order:3}
+      .mobile-order-board{order:4}
+
+      .mobile-order-reset #resetBtn{
+        width:100%;
+        min-height:52px;
+        position:relative;
+        z-index:2;
+      }
+
+      .mobile-order-board .board-scroll{
+        max-height:68dvh;
+      }
+    }
+
+
+    /* =========================
+       FOUR SCREEN FLOW
+       ========================= */
+    .screen-shell{max-width:900px;margin:24px auto}
+    .home-hero{text-align:center;padding:28px 20px}
+    .home-title{
+      font-size:clamp(30px,7vw,52px);
+      font-weight:950;
+      color:#334155;
+      margin-bottom:12px;
+    }
+    .home-subtitle{color:#64748b;line-height:1.7;margin-bottom:22px}
+    .rules-grid{
+      display:grid;
+      grid-template-columns:repeat(3,minmax(0,1fr));
+      gap:12px;
+      text-align:left;
+      margin:20px 0;
+    }
+    .rule-card{
+      padding:14px;
+      border:1px solid var(--line);
+      border-radius:14px;
+      background:#f8fafc;
+      line-height:1.65;
+    }
+    .rule-card strong{display:block;margin-bottom:4px;color:#334155}
+    .home-actions{
+      display:grid;
+      gap:10px;
+    }
+    .home-action,.choice-action{
+      width:100%;
+      min-height:56px;
+      border:0;
+      border-radius:14px;
+      font-size:18px;
+      font-weight:950;
+      background:#7dd3fc;
+      color:#0c4a6e;
+    }
+    .continue-action{
+      background:#86efac;
+      color:#14532d;
+    }
+    .save-meta{
+      margin-top:8px;
+      color:#64748b;
+      font-size:13px;
+      line-height:1.5;
+    }
+    .choice-page-title{
+      text-align:center;
+      font-size:clamp(28px,6vw,42px);
+      font-weight:950;
+      margin-bottom:8px;
+    }
+    .choice-page-sub{
+      max-width:680px;
+      margin:0 auto;
+      text-align:center;
+      color:#64748b;
+      line-height:1.7;
+    }
+    .choice-grid{
+      display:grid;
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:14px;
+      margin-top:22px;
+    }
+    .choice-card{
+      position:relative;
+      display:flex;
+      flex-direction:column;
+      min-height:250px;
+      padding:20px;
+      border:1px solid var(--line);
+      border-radius:18px;
+      background:#fff;
+      overflow:hidden;
+    }
+    .choice-card.featured{
+      border:2px solid #7dd3fc;
+      background:linear-gradient(180deg,#f0f9ff 0%,#ffffff 72%);
+    }
+    .choice-card.preset-all-in{
+      border:2px solid #fca5a5;
+      background:linear-gradient(180deg,#fff1f2 0%,#ffffff 72%);
+    }
+    .choice-card.preset-all-in .choice-icon{
+      background:#fee2e2;
+    }
+    .all-in-action{
+      background:#fca5a5;
+      color:#881337;
+    }
+    .choice-card.preset-for-real{
+      border:2px solid #c4b5fd;
+      background:linear-gradient(180deg,#f5f3ff 0%,#ffffff 72%);
+    }
+    .choice-card.preset-for-real .choice-icon{
+      background:#ede9fe;
+    }
+    .for-real-action{
+      background:#c4b5fd;
+      color:#4c1d95;
+    }
+    .choice-card.preset-adult{
+      border:2px solid #1f2937;
+      background:linear-gradient(180deg,#f3f4f6 0%,#ffffff 72%);
+    }
+    .choice-card.preset-adult .choice-icon{
+      background:#e5e7eb;
+    }
+    .adult-action{
+      background:#1f2937;
+      color:#ffffff;
+    }
+    .adult-badge{
+      background:#111827!important;
+      color:#ffffff!important;
+    }
+    .adult-password-overlay{
+      position:fixed;
+      inset:0;
+      z-index:125;
+      display:grid;
+      place-items:center;
+      padding:18px;
+      background:rgba(15,23,42,.72);
+    }
+    .adult-password-card{
+      width:min(92vw,460px);
+      background:#fff;
+      border:2px solid #1f2937;
+      border-top:8px solid #7c3aed;
+      border-radius:20px;
+      padding:24px;
+      box-shadow:0 26px 80px rgba(0,0,0,.32);
+      text-align:center;
+    }
+    .adult-password-icon{font-size:48px;line-height:1;margin-bottom:10px}
+    .adult-password-title{font-size:26px;font-weight:950;color:#4c1d95;margin-bottom:8px}
+    .adult-password-lead{color:#64748b;line-height:1.65;margin-bottom:16px}
+    .adult-password-field{text-align:left;margin-bottom:10px}
+    .adult-password-field label{display:block;margin-bottom:7px}
+    .adult-password-input{
+      width:100%;
+      min-height:50px;
+      border:1px solid var(--line);
+      border-radius:12px;
+      padding:12px 14px;
+      font-size:18px;
+      text-align:center;
+      letter-spacing:.08em;
+    }
+    .adult-password-error{
+      min-height:24px;
+      color:#dc2626;
+      font-weight:850;
+      font-size:14px;
+      margin-bottom:8px;
+    }
+    .adult-password-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .adult-password-actions button{min-height:52px;border-radius:12px;font-weight:900}
+    .adult-password-unlock{border:0;background:#7c3aed;color:#fff}
+    .adult-password-unlock:disabled{opacity:.5;cursor:not-allowed}
+    .password-badge{background:#ede9fe!important;color:#5b21b6!important}
+
+    .adult-warning-overlay{
+      position:fixed;
+      inset:0;
+      z-index:120;
+      display:grid;
+      place-items:center;
+      padding:18px;
+      background:rgba(15,23,42,.68);
+    }
+    .adult-warning-card{
+      width:min(94vw,560px);
+      max-height:calc(100dvh - 32px);
+      overflow:auto;
+      background:#fff;
+      border:2px solid #111827;
+      border-top:8px solid #dc2626;
+      border-radius:20px;
+      padding:24px;
+      box-shadow:0 26px 80px rgba(0,0,0,.32);
+    }
+    .adult-warning-icon{
+      text-align:center;
+      font-size:48px;
+      line-height:1;
+      margin-bottom:10px;
+    }
+    .adult-warning-title{
+      text-align:center;
+      font-size:28px;
+      font-weight:950;
+      color:#991b1b;
+      margin-bottom:10px;
+    }
+    .adult-warning-lead{
+      text-align:center;
+      color:#475569;
+      line-height:1.7;
+      margin-bottom:16px;
+    }
+    .adult-warning-rules{
+      display:grid;
+      gap:8px;
+      padding:14px;
+      border-radius:14px;
+      background:#f8fafc;
+      border:1px solid var(--line);
+      color:#334155;
+      line-height:1.6;
+      margin-bottom:16px;
+    }
+    .adult-confirm-check{
+      display:flex;
+      align-items:flex-start;
+      gap:10px;
+      padding:12px;
+      border-radius:12px;
+      background:#fff7ed;
+      border:1px solid #fdba74;
+      color:#9a3412;
+      font-weight:800;
+      line-height:1.55;
+      margin-bottom:14px;
+    }
+    .adult-confirm-check input{
+      width:20px;
+      height:20px;
+      flex:0 0 auto;
+      margin-top:2px;
+    }
+    .adult-warning-actions{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px;
+    }
+    .adult-warning-actions button{
+      min-height:52px;
+      border-radius:12px;
+      font-weight:900;
+    }
+    .adult-warning-confirm{
+      border:0;
+      background:#111827;
+      color:#fff;
+    }
+    .adult-warning-confirm:disabled{
+      opacity:.4;
+      cursor:not-allowed;
+    }
+    .choice-card.locked{
+      background:linear-gradient(180deg,#f8fafc 0%,#ffffff 78%);
+    }
+    .choice-card h3{
+      margin:10px 0 8px;
+      font-size:22px;
+      color:#334155;
+    }
+    .choice-card p{
+      color:#64748b;
+      line-height:1.7;
+      margin-bottom:18px;
+    }
+    .choice-card .choice-action{margin-top:auto}
+    .choice-icon{
+      width:52px;
+      height:52px;
+      border-radius:16px;
+      display:grid;
+      place-items:center;
+      font-size:28px;
+      background:#e0f2fe;
+    }
+    .choice-card.locked .choice-icon{background:#f1f5f9}
+    .choice-badge{
+      position:absolute;
+      top:16px;
+      right:16px;
+      padding:5px 9px;
+      border-radius:999px;
+      background:#dcfce7;
+      color:#166534;
+      font-size:12px;
+      font-weight:950;
+    }
+    .choice-badge.locked-badge{
+      background:#e2e8f0;
+      color:#475569;
+    }
+    .choice-action.locked-action{
+      background:#e2e8f0;
+      color:#64748b;
+      cursor:not-allowed;
+    }
+    .choice-action.locked-action:disabled{opacity:1}
+    .game-top-actions{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px;
+    }
+    .game-top-actions button{width:100%;min-height:50px}
+
+    /* =========================
+       LEAVE GAME CONFIRM
+       ========================= */
+    .leave-confirm-overlay{
+      position:fixed;
+      inset:0;
+      z-index:110;
+      display:grid;
+      place-items:center;
+      padding:18px;
+      background:rgba(15,23,42,.50);
+    }
+    .leave-confirm-card{
+      width:min(92vw,500px);
+      background:#ffffff;
+      border:1px solid var(--line);
+      border-radius:20px;
+      padding:24px;
+      text-align:center;
+      box-shadow:0 24px 70px rgba(15,23,42,.26);
+    }
+    .leave-confirm-icon{
+      font-size:46px;
+      line-height:1;
+      margin-bottom:10px;
+    }
+    .leave-confirm-title{
+      font-size:26px;
+      font-weight:950;
+      color:#334155;
+      margin-bottom:10px;
+    }
+    .leave-confirm-message{
+      color:#475569;
+      line-height:1.75;
+      margin-bottom:18px;
+    }
+    .leave-confirm-actions{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px;
+    }
+    .leave-confirm-primary,
+    .leave-confirm-cancel{
+      min-height:52px;
+      border-radius:13px;
+      font-weight:900;
+      padding:11px 14px;
+    }
+    .leave-confirm-primary{
+      border:0;
+      background:#7dd3fc;
+      color:#0c4a6e;
+    }
+    .leave-confirm-primary.danger{
+      background:#fecaca;
+      color:#991b1b;
+    }
+    .leave-confirm-cancel{
+      border:1px solid var(--line);
+      background:#ffffff;
+      color:#334155;
+    }
+
+    @media (max-width:620px){
+      .screen-shell{margin:10px auto}
+      .home-hero{padding:20px 14px}
+      .rules-grid{grid-template-columns:1fr}
+      .game-top-actions{grid-template-columns:1fr}
+      .choice-grid{grid-template-columns:1fr}
+      .choice-card{min-height:0}
+      .leave-confirm-actions{grid-template-columns:1fr}
+      .leave-confirm-card{padding:20px 16px}
+      .adult-warning-actions{grid-template-columns:1fr}
+      .adult-password-actions{grid-template-columns:1fr}
     }
 
   </style>
 </head>
 <body>
   <main class="app">
-    <section id="setupScreen" class="setup panel">
-      <h1>210格棋盤遊戲</h1>
-      <p class="sub">
-        Phase 6：針對 iPhone / 手機瀏覽器優化操作與版面。所有遊戲規則維持不變。
-        事件、機會、命運、特殊格與正式勝負規則會在後續階段加入。
+    <section id="homeScreen" class="screen-shell panel">
+      <div class="home-hero">
+        <div class="home-title">今晚別想逃</div>
+
+        <div class="rules-grid">
+          <div class="rule-card"><strong>先擲到 6，才能開逃！</strong>想起跑？沒那麼簡單，只有骰到6你才能站上起點開啟逃亡之路</div>
+          <div class="rule-card"><strong>一路上，什麼都可能發生</strong>逃跑的路上沒那麼簡單，一路上困難重重，只有完成事件才能繼續前進！小心點！一不注意你可是要重頭來過 😈</div>
+          <div class="rule-card"><strong>想逃出去？可沒那麼簡單</strong>你以為到終點了嗎？錯了！只有精確的到達終點才算逃脫，否則！將陷入無限輪迴</div>
+        </div>
+
+        <div class="home-actions">
+          <button id="continueGameBtn" class="home-action continue-action hidden" type="button">繼續上一局</button>
+          <button id="homeCreateBtn" class="home-action" type="button">建立遊戲</button>
+        </div>
+        <div id="continueGameMeta" class="save-meta hidden"></div>
+      </div>
+    </section>
+
+    <section id="choiceScreen" class="screen-shell panel hidden">
+      <div class="game-top-actions" style="margin-bottom:18px">
+        <button id="choiceHomeBtn" class="secondary" type="button">← 先逃回首頁</button>
+      </div>
+
+      <h1 class="choice-page-title">今晚想怎麼逃？</h1>
+      <p class="choice-page-sub">
+        自己設計一場專屬逃亡，或從預設玩法直接開局。<br>
+        不管選哪條路，今晚想全身而退可沒那麼容易。😈
       </p>
 
+      <div class="choice-grid">
+        <div class="choice-card featured">
+          <span class="choice-badge">現在就能玩</span>
+          <div class="choice-icon">🎲</div>
+          <h3>自訂逃亡</h3>
+          <p>今晚誰要做什麼，由你們自己決定。設定玩家與事件，打造一條只屬於你們的逃亡之路。</p>
+          <button id="newGameBtn" class="choice-action" type="button">自己出題，開始逃亡</button>
+        </div>
+
+        <div class="choice-card preset-all-in">
+          <span class="choice-badge">已解鎖</span>
+          <div class="choice-icon">😈</div>
+          <h3>今晚豁出去</h3>
+          <p>尊嚴、形象、偶像包袱今晚全部禁止攜帶。想逃出去？先看看你敢不敢玩到底。😈</p>
+          <button id="tonightAllInBtn" class="choice-action all-in-action" type="button">🔥 放下面子，開始逃亡</button>
+        </div>
+
+        <div class="choice-card preset-for-real">
+          <span class="choice-badge adult-badge">🔞 成人限定</span>
+          <span class="choice-badge password-badge" style="margin-left:6px">🔐 密碼鎖</span>
+          <div class="choice-icon">🔥</div>
+          <h3>今晚玩真的</h3>
+          <p>第一關只是熱身。這次要面對曖昧、真心話和大型社死現場。只限全員滿 18 歲、自願同意後進入。😈</p>
+          <button id="tonightForRealBtn" class="choice-action for-real-action" type="button">🔐 輸入密碼解鎖</button>
+        </div>
+
+        <div class="choice-card preset-adult">
+          <span class="choice-badge adult-badge">🔞 成人限定</span>
+          <span class="choice-badge password-badge" style="margin-left:6px">🔐 密碼鎖</span>
+          <div class="choice-icon">⛓️</div>
+          <h3>今晚聽誰的</h3>
+          <p>BDSM 風格的成人角色玩法。支配、服從、口令與羞恥感全部升級；只限全員滿 18 歲、清楚同意後進入。</p>
+          <button id="adultBdsmBtn" class="choice-action adult-action" type="button">🔐 輸入密碼解鎖</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="adultPasswordOverlay" class="adult-password-overlay hidden" aria-modal="true" role="dialog" aria-labelledby="adultPasswordTitle">
+      <div class="adult-password-card">
+        <div class="adult-password-icon">🔐</div>
+        <div id="adultPasswordTitle" class="adult-password-title">成人玩法已上鎖</div>
+        <p id="adultPasswordLead" class="adult-password-lead">這個玩法需要密碼才能開啟。</p>
+        <div class="adult-password-field">
+          <label for="adultPasswordInput">解鎖密碼</label>
+          <input id="adultPasswordInput" class="adult-password-input" type="password" autocomplete="off" maxlength="64" placeholder="輸入密碼">
+        </div>
+        <div id="adultPasswordError" class="adult-password-error" role="alert"></div>
+        <div class="adult-password-actions">
+          <button id="adultPasswordCancelBtn" class="secondary" type="button">返回玩法選擇</button>
+          <button id="adultPasswordUnlockBtn" class="adult-password-unlock" type="button">🔓 解鎖</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="adultWarningOverlay" class="adult-warning-overlay hidden" aria-modal="true" role="dialog" aria-labelledby="adultWarningTitle">
+      <div class="adult-warning-card">
+        <div class="adult-warning-icon">🔞</div>
+        <div id="adultWarningTitle" class="adult-warning-title">成人限定｜進入前先確認</div>
+        <p id="adultWarningLead" class="adult-warning-lead"></p>
+        <div id="adultWarningRules" class="adult-warning-rules"></div>
+        <label class="adult-confirm-check">
+          <input id="adultAgeConsentCheck" type="checkbox">
+          <span>我確認自己已滿 18 歲，並理解這個模式只應在所有成年玩家都自願同意的情況下遊玩。</span>
+        </label>
+        <div class="adult-warning-actions">
+          <button id="adultWarningCancelBtn" class="secondary" type="button">我先不要玩</button>
+          <button id="adultWarningConfirmBtn" class="adult-warning-confirm" type="button" disabled>我已確認，進入下一步</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="setupScreen" class="setup panel hidden">
+      <div class="game-top-actions" style="margin-bottom:14px">
+        <button id="setupBackChoiceBtn" class="secondary" type="button">← 換個逃法</button>
+        <button id="setupHomeBtn" class="secondary" type="button">⌂ 回到首頁</button>
+      </div>
+      <h1>逃亡前的準備</h1>
+      <p class="sub">先點名今晚的逃亡者，再把沿路的考驗準備好。都搞定了，就準備開逃吧！😈</p>
+
       <div class="field">
-        <label for="playerCount">玩家人數</label>
+        <label for="playerCount">今晚幾個人一起逃？</label>
         <select id="playerCount">
           <option value="2">2 人</option>
           <option value="3">3 人</option>
@@ -864,32 +1422,31 @@
       <section class="events-section">
         <div class="events-header">
           <div>
-            <h2 style="margin-bottom:4px">普通事件設定</h2>
-            <div class="sub">最少 2 項、最多 10 項。只有普通格會觸發這些事件。</div>
+            <h2 style="margin-bottom:4px">🧩 路上的考驗</h2>
+            <div class="sub">準備 2～10 個考驗。踩到普通格，就得完成眼前的任務才能繼續逃。</div>
           </div>
           <div style="display:flex;align-items:center;gap:8px">
-            <span id="eventCount" class="event-count">目前 2 / 10 項</span>
-            <button id="addEventBtn" class="add-event" type="button">＋ 新增事件</button>
+            <span id="eventCount" class="event-count">已準備 2 / 10 個</span>
+            <button id="addEventBtn" class="add-event" type="button">＋ 再加一個考驗</button>
           </div>
         </div>
 
         <div id="eventsList" class="events-list"></div>
         <div class="event-help">
-          權重不需要加總為 100。例如權重 5、3、2，系統會自動視為 50%、30%、20%。<br>
-          建立遊戲時，180 個普通格會依權重先完成固定分配；棋盤會直接顯示該格事件。<br>
-          實際執行數量 = 基礎數量 × 所在區域倍率。
+          想讓某個考驗更常出現？把「出現頻率」調高就對了，不用特地湊成 100。<br>
+          越往後逃，考驗數量還會跟著區域倍率 ×1～×5 一路加碼。😈
         </div>
       </section>
 
       <section class="simple-event-section">
         <div class="events-header">
           <div>
-            <h2 class="chance-heading" style="margin-bottom:4px">機會事件設定</h2>
-            <div class="sub">最少 2 項、最多 10 項。踩到機會格後會出現 10 張蓋牌，由玩家自行選一張。</div>
+            <h2 class="chance-heading" style="margin-bottom:4px">🎲 機會卡</h2>
+            <div class="sub">準備 2～10 個機會內容。踩到紅色機會格，就從 10 張蓋牌裡挑一張——是驚喜還是驚嚇，抽了才知道。</div>
           </div>
           <div style="display:flex;align-items:center;gap:8px">
-            <span id="chanceCount" class="event-count chance-count">目前 2 / 10 項</span>
-            <button id="addChanceBtn" class="add-event" type="button">＋ 新增機會</button>
+            <span id="chanceCount" class="event-count chance-count">已準備 2 / 10 張</span>
+            <button id="addChanceBtn" class="add-event" type="button">＋ 再加一張</button>
           </div>
         </div>
         <div id="chanceList" class="simple-list"></div>
@@ -898,156 +1455,140 @@
       <section class="simple-event-section">
         <div class="events-header">
           <div>
-            <h2 class="destiny-heading" style="margin-bottom:4px">命運事件設定</h2>
-            <div class="sub">最少 2 項、最多 10 項。踩到命運格後會出現 10 張蓋牌，由玩家自行選一張。</div>
+            <h2 class="destiny-heading" style="margin-bottom:4px">🔮 命運卡</h2>
+            <div class="sub">準備 2～10 個命運內容。踩到藍色命運格，閉著眼挑一張吧——命運可不會先跟你打招呼。</div>
           </div>
           <div style="display:flex;align-items:center;gap:8px">
-            <span id="destinyCount" class="event-count destiny-count">目前 2 / 10 項</span>
-            <button id="addDestinyBtn" class="add-event" type="button">＋ 新增命運</button>
+            <span id="destinyCount" class="event-count destiny-count">已準備 2 / 10 張</span>
+            <button id="addDestinyBtn" class="add-event" type="button">＋ 再加一張</button>
           </div>
         </div>
         <div id="destinyList" class="simple-list"></div>
         <div class="event-help">
-          如果不足 10 項，建立遊戲時會依輸入順序循環補足到 10 張。事件允許重複，同一內容可以出現在多張卡，也可以在不同回合再次被抽到。
+          不到 10 個也沒關係，遊戲會自動補成 10 張牌。相同內容之後還可能再次出現，所以別以為躲過一次就安全了。😈
         </div>
       </section>
 
-      <button id="startBtn" class="primary" type="button" style="margin-top:18px">建立棋盤並開始測試</button>
+      <button id="startBtn" class="primary" type="button" style="margin-top:18px">🔥 都準備好了，開始逃亡！</button>
     </section>
 
     <section id="gameScreen" class="hidden">
-      <div id="mobileTurnStrip" class="mobile-turn-strip">
-        <div class="mobile-turn-top">
-          <div id="mobileTurnPlayer" class="mobile-turn-player">—</div>
-          <div id="mobileTurnPosition" class="mobile-turn-position">場外</div>
+      <div class="mobile-game-order">
+        <div class="mobile-order-reset">
+          <div class="game-top-actions">
+            <button id="resetBtn" class="secondary" type="button">← 回準備區</button>
+            <button id="gameHomeBtn" class="secondary" type="button">⌂ 先撤回首頁</button>
+          </div>
         </div>
-        <div id="mobileTurnStatus" class="mobile-turn-status">準備開始。</div>
-      </div>
 
-      <div class="game-layout">
-        <section class="board-shell panel">
+        <div class="mobile-order-players">
+          <section class="panel">
+            <h3>🏃 逃亡進度</h3>
+            <div id="playerList" class="player-list"></div>
+          </section>
+        </div>
+
+        <div class="mobile-order-dice">
+          <section class="panel turn-card">
+            <div class="sub">現在輪到誰逃？</div>
+            <div id="turnName" class="turn-name">—</div>
+            <div id="dice" class="dice">?</div>
+            <button id="rollBtn" class="roll" type="button">🎲 骰下去！</button>
+            <div id="status" class="status">逃亡倒數中……準備好了就骰下去！</div>
+          </section>
+        </div>
+
+        <div class="mobile-order-board">
+          <section class="board-shell panel">
           <div class="board-header">
             <div>
-              <h2 style="margin-bottom:4px">起點 + 210 格蛇形棋盤 + 終點</h2>
-              <div class="sub">遊戲格維持 14 欄 × 15 列；起點位於第 1 格正上方，終點位於第 210 格正下方。</div>
+              <h2 style="margin-bottom:4px">😈 逃亡之路</h2>
+              <div class="sub">前方共有 210 格等著你。別急著開心，能不能真的逃出去還得看你最後那一骰。</div>
             </div>
             <div class="route-mark">
-              起點：0　→　遊戲格：1～210　→　<span class="end-marker">終點：211</span>
+              起點　→　逃亡之路 1～210　→　<span class="end-marker">逃脫出口 211</span>
             </div>
           </div>
           <div id="boardScroll" class="board-scroll">
             <div id="board" class="board" aria-label="210格棋盤"></div>
           </div>
         </section>
-
-        <aside class="sidebar">
-          <section class="panel turn-card">
-            <div class="sub">目前回合</div>
-            <div id="turnName" class="turn-name">—</div>
-            <div id="dice" class="dice">?</div>
-            <button id="rollBtn" class="roll" type="button">🎲 擲骰子</button>
-            <div id="status" class="status">準備開始。</div>
-          </section>
-
-          <section class="panel">
-            <h3>玩家狀態</h3>
-            <div id="playerList" class="player-list"></div>
-          </section>
-
-          <section class="panel legend">
-            <strong>Phase 2 規則</strong><br>
-            精準抵達終點 211：該玩家立即獲勝。<br>
-            超過 211：回到起點，失敗次數 +1。<br>
-            回到起點後仍為「已進場」，不必重新擲到 6。<br>
-            任一玩家失敗次數達 5：該玩家失敗，其餘玩家共同獲勝。<br><br>
-            <strong>Phase 3</strong><br>
-            普通事件會在建立遊戲時依權重固定分配到 180 個普通格；格子會直接顯示事件名稱與套用倍率後的數量。<br><br>
-            <strong>Phase 4</strong><br>
-            機會／命運格會在玩家踩到後顯示 10 張蓋牌；玩家自行點選其中一張，翻牌後才揭露事件內容。事件不會因為抽過就被移除。<br><br>
-            <strong>Phase 5</strong><br>
-            特殊步驟格現在會正式執行移動：+20、-20、回起點、+10、-10。<br>
-            特殊移動後仍可觸發普通／機會／命運事件。<br>
-            若新的落點又是特殊格，本回合不會再次觸發特殊移動。
-          </section>
-
-          <details class="panel debug-tools">
-            <summary>Phase 6 開發測試工具</summary>
-            <div class="legend" style="margin-top:8px">只用來快速測試終點規則，正式發布前可移除。</div>
-            <div class="debug-grid">
-              <button id="debugEnterBtn" type="button">目前玩家直接進場</button>
-              <button id="debugNearEndBtn" type="button">目前玩家移到208</button>
-              <button id="debugFourFailsBtn" type="button">失敗次數設為4</button>
-              <select id="debugForcedDice" aria-label="強制下一次骰子">
-                <option value="">骰子：隨機</option>
-                <option value="1">強制骰 1</option>
-                <option value="2">強制骰 2</option>
-                <option value="3">強制骰 3</option>
-                <option value="4">強制骰 4</option>
-                <option value="5">強制骰 5</option>
-                <option value="6">強制骰 6</option>
-              </select>
-            </div>
-          </details>
-
-          <button id="resetBtn" class="secondary" type="button">回到設定畫面</button>
-        </aside>
+        </div>
       </div>
     </section>
   </main>
 
   <section id="specialOverlay" class="special-overlay hidden" aria-modal="true" role="dialog">
     <div class="special-card">
-      <div id="specialKicker" class="special-kicker">特殊步驟格</div>
-      <div class="special-title">觸發特殊效果</div>
+      <div id="specialKicker" class="special-kicker">命運急轉彎</div>
+      <div class="special-title">😈 路線突然失控！</div>
       <div id="specialEffectText" class="special-effect">前進20格</div>
-      <button id="specialConfirmBtn" class="special-confirm" type="button">確認並執行</button>
+      <button id="specialConfirmBtn" class="special-confirm" type="button">認命吧，照著走！</button>
     </div>
   </section>
 
   <section id="cardDrawOverlay" class="carddraw-overlay hidden" aria-modal="true" role="dialog">
     <div id="cardDrawCard" class="carddraw-card">
       <div id="cardDrawKicker" class="carddraw-kicker">第 1 格</div>
-      <div id="cardDrawTitle" class="carddraw-title">機會抽卡</div>
-      <div class="carddraw-help">從下方 10 張蓋牌中選擇一張。選定後才會揭曉內容。</div>
+      <div id="cardDrawTitle" class="carddraw-title">抽張牌，看看今晚放不放過你</div>
+      <div class="carddraw-help">10 張牌就在你面前。挑一張吧——是驚喜還是驚嚇，翻開才知道。😈</div>
 
       <div id="cardGrid" class="card-grid"></div>
       <div id="cardDrawResult" class="carddraw-result"></div>
 
-      <button id="cardDrawConfirmBtn" class="carddraw-confirm hidden" type="button">確認結果並結束回合</button>
+      <button id="cardDrawConfirmBtn" class="carddraw-confirm hidden" type="button">好啦我認了，換下一位！</button>
     </div>
   </section>
 
   <section id="eventOverlay" class="event-overlay hidden" aria-modal="true" role="dialog">
     <div class="event-card">
-      <div id="eventKicker" class="event-kicker">普通事件</div>
-      <div id="eventTitle" class="event-title">事件名稱</div>
+      <div id="eventKicker" class="event-kicker">路上的考驗</div>
+      <div id="eventTitle" class="event-title">你的考驗來了</div>
 
       <div class="event-summary">
-        <div class="event-summary-row"><span>所在格子</span><strong id="eventTile">—</strong></div>
-        <div class="event-summary-row"><span>區域倍率</span><strong id="eventMultiplier">×1</strong></div>
-        <div class="event-summary-row"><span>基礎數量</span><strong id="eventBaseAmount">—</strong></div>
-        <div class="event-summary-row"><span>本次執行</span><strong id="eventFinalAmount">—</strong></div>
+        <div class="event-summary-row"><span>逃到哪裡</span><strong id="eventTile">—</strong></div>
+        <div class="event-summary-row"><span>難度倍率</span><strong id="eventMultiplier">×1</strong></div>
+        <div class="event-summary-row"><span>原始挑戰</span><strong id="eventBaseAmount">—</strong></div>
+        <div class="event-summary-row"><span>這次要做</span><strong id="eventFinalAmount">—</strong></div>
       </div>
 
       <div id="eventDescription" class="event-description"></div>
-      <button id="eventCompleteBtn" class="event-complete" type="button">完成事件並結束回合</button>
+      <button id="eventCompleteBtn" class="event-complete" type="button">完成了！換下一位逃</button>
+    </div>
+  </section>
+
+  <section id="leaveConfirmOverlay" class="leave-confirm-overlay hidden" aria-modal="true" role="dialog" aria-labelledby="leaveConfirmTitle" aria-describedby="leaveConfirmMessage">
+    <div class="leave-confirm-card">
+      <div id="leaveConfirmIcon" class="leave-confirm-icon">💾</div>
+      <div id="leaveConfirmTitle" class="leave-confirm-title">先撤回首頁？</div>
+      <div id="leaveConfirmMessage" class="leave-confirm-message">放心，逃亡進度已經偷偷幫你存好了。回到首頁後隨時都能接著逃。</div>
+      <div class="leave-confirm-actions">
+        <button id="leaveConfirmCancelBtn" class="leave-confirm-cancel" type="button">不走了，繼續逃！</button>
+        <button id="leaveConfirmOkBtn" class="leave-confirm-primary" type="button">先撤回首頁</button>
+      </div>
     </div>
   </section>
 
   <section id="gameOverOverlay" class="game-over-overlay hidden" aria-modal="true" role="dialog">
     <div class="game-over-card">
       <div id="gameOverIcon" class="game-over-icon">🏆</div>
-      <div id="gameOverTitle" class="game-over-title">遊戲結束</div>
+      <div id="gameOverTitle" class="game-over-title">今晚有人逃出去了嗎？</div>
       <div id="gameOverMessage" class="game-over-message"></div>
       <div class="game-over-actions">
-        <button id="restartSameBtn" class="primary" type="button">使用相同玩家再玩一次</button>
-        <button id="backSetupBtn" class="secondary" type="button">回到遊戲設定</button>
+        <button id="restartSameBtn" class="primary" type="button">🔥 不服？原班人馬再逃一次</button>
+        <button id="backSetupBtn" class="secondary" type="button">回準備區重新整隊</button>
       </div>
     </div>
   </section>
 
   <script>
     "use strict";
+
+    // ============================================================
+    // 今晚別想逃 - 單檔正式整理版
+    // 區塊順序：設定 → 狀態 → DOM → 設定頁 → 棋盤 → 回合系統
+    //           → 預設玩法/成人門禁 → 存檔 → 遊戲流程 → 初始化
+    // ============================================================
 
     // =========================
     // GAME CONFIG
@@ -1079,7 +1620,6 @@
       started: false,
       rolling: false,
       gameOver: false,
-      forcedDice: null,
       normalEvents: [],
       boardEvents: {},
       chanceEvents: [],
@@ -1091,7 +1631,9 @@
         type: null,
         playerId: null,
         tile: null,
-        selectedIndex: null
+        selectedIndex: null,
+        selectedContent: null,
+        currentCards: []
       },
       turnAction: {
         specialTriggered: false
@@ -1106,8 +1648,35 @@
     // =========================
     // DOM
     // =========================
+    const homeScreen = document.getElementById("homeScreen");
+    const choiceScreen = document.getElementById("choiceScreen");
     const setupScreen = document.getElementById("setupScreen");
     const gameScreen = document.getElementById("gameScreen");
+    const homeCreateBtn = document.getElementById("homeCreateBtn");
+    const continueGameBtn = document.getElementById("continueGameBtn");
+    const continueGameMeta = document.getElementById("continueGameMeta");
+    const choiceHomeBtn = document.getElementById("choiceHomeBtn");
+    const newGameBtn = document.getElementById("newGameBtn");
+    const tonightAllInBtn = document.getElementById("tonightAllInBtn");
+    const tonightForRealBtn = document.getElementById("tonightForRealBtn");
+    const adultBdsmBtn = document.getElementById("adultBdsmBtn");
+    const adultPasswordOverlay = document.getElementById("adultPasswordOverlay");
+    const adultPasswordTitle = document.getElementById("adultPasswordTitle");
+    const adultPasswordLead = document.getElementById("adultPasswordLead");
+    const adultPasswordInput = document.getElementById("adultPasswordInput");
+    const adultPasswordError = document.getElementById("adultPasswordError");
+    const adultPasswordCancelBtn = document.getElementById("adultPasswordCancelBtn");
+    const adultPasswordUnlockBtn = document.getElementById("adultPasswordUnlockBtn");
+    const adultWarningOverlay = document.getElementById("adultWarningOverlay");
+    const adultWarningTitle = document.getElementById("adultWarningTitle");
+    const adultWarningLead = document.getElementById("adultWarningLead");
+    const adultWarningRules = document.getElementById("adultWarningRules");
+    const adultAgeConsentCheck = document.getElementById("adultAgeConsentCheck");
+    const adultWarningCancelBtn = document.getElementById("adultWarningCancelBtn");
+    const adultWarningConfirmBtn = document.getElementById("adultWarningConfirmBtn");
+    const setupBackChoiceBtn = document.getElementById("setupBackChoiceBtn");
+    const setupHomeBtn = document.getElementById("setupHomeBtn");
+    const gameHomeBtn = document.getElementById("gameHomeBtn");
     const playerCount = document.getElementById("playerCount");
     const playersConfig = document.getElementById("playersConfig");
     const startBtn = document.getElementById("startBtn");
@@ -1119,16 +1688,18 @@
     const status = document.getElementById("status");
     const playerList = document.getElementById("playerList");
     const resetBtn = document.getElementById("resetBtn");
+    const leaveConfirmOverlay = document.getElementById("leaveConfirmOverlay");
+    const leaveConfirmIcon = document.getElementById("leaveConfirmIcon");
+    const leaveConfirmTitle = document.getElementById("leaveConfirmTitle");
+    const leaveConfirmMessage = document.getElementById("leaveConfirmMessage");
+    const leaveConfirmCancelBtn = document.getElementById("leaveConfirmCancelBtn");
+    const leaveConfirmOkBtn = document.getElementById("leaveConfirmOkBtn");
     const gameOverOverlay = document.getElementById("gameOverOverlay");
     const gameOverIcon = document.getElementById("gameOverIcon");
     const gameOverTitle = document.getElementById("gameOverTitle");
     const gameOverMessage = document.getElementById("gameOverMessage");
     const restartSameBtn = document.getElementById("restartSameBtn");
     const backSetupBtn = document.getElementById("backSetupBtn");
-    const debugEnterBtn = document.getElementById("debugEnterBtn");
-    const debugNearEndBtn = document.getElementById("debugNearEndBtn");
-    const debugFourFailsBtn = document.getElementById("debugFourFailsBtn");
-    const debugForcedDice = document.getElementById("debugForcedDice");
     const addEventBtn = document.getElementById("addEventBtn");
     const eventCount = document.getElementById("eventCount");
     const eventsList = document.getElementById("eventsList");
@@ -1158,9 +1729,6 @@
     const specialKicker = document.getElementById("specialKicker");
     const specialEffectText = document.getElementById("specialEffectText");
     const specialConfirmBtn = document.getElementById("specialConfirmBtn");
-    const mobileTurnPlayer = document.getElementById("mobileTurnPlayer");
-    const mobileTurnPosition = document.getElementById("mobileTurnPosition");
-    const mobileTurnStatus = document.getElementById("mobileTurnStatus");
 
     // =========================
     // SETUP
@@ -1174,11 +1742,11 @@
         row.className = "player-config";
         row.innerHTML = `
           <div class="field" style="margin:0">
-            <label for="name-${i}">玩家 ${i + 1} 名稱</label>
+            <label for="name-${i}">逃亡者 ${i + 1} 的名字</label>
             <input id="name-${i}" type="text" maxlength="20" value="${DEFAULT_PLAYERS[i].name}">
           </div>
           <div class="field" style="margin:0">
-            <label for="color-${i}">棋子顏色</label>
+            <label for="color-${i}">代表色</label>
             <input id="color-${i}" type="color" value="${DEFAULT_PLAYERS[i].color}">
           </div>
         `;
@@ -1196,7 +1764,7 @@
 
     function updateEventCount() {
       const count = eventsList.children.length;
-      eventCount.textContent = `目前 ${count} / 10 項`;
+      eventCount.textContent = `已準備 ${count} / 10 個`;
       addEventBtn.disabled = count >= 10;
       addEventBtn.style.opacity = count >= 10 ? "0.5" : "1";
     }
@@ -1224,11 +1792,11 @@
       row.className = "event-row";
       row.innerHTML = `
         <div class="field event-name">
-          <label>事件名稱</label>
+          <label>考驗名稱</label>
           <input class="event-name-input" type="text" maxlength="40" value="${escapeAttr(data.name)}" placeholder="例如：深蹲">
         </div>
         <div class="field">
-          <label>基礎數量</label>
+          <label>起始數量</label>
           <input class="event-amount-input" type="number" min="0" step="0.1" value="${data.baseAmount}">
         </div>
         <div class="field">
@@ -1236,19 +1804,19 @@
           <input class="event-unit-input" type="text" maxlength="12" value="${escapeAttr(data.unit)}" placeholder="下 / 次 / 杯">
         </div>
         <div class="field">
-          <label>權重</label>
+          <label>出現頻率</label>
           <input class="event-weight-input" type="number" min="0.1" step="0.1" value="${data.weight}">
         </div>
-        <button class="remove-event" type="button">刪除</button>
+        <button class="remove-event" type="button">移除</button>
         <div class="field event-desc">
-          <label>描述（選填）</label>
+          <label>補充說明（可不填）</label>
           <input class="event-desc-input" type="text" maxlength="160" value="${escapeAttr(data.description)}" placeholder="例如：完成指定數量的深蹲">
         </div>
       `;
 
       row.querySelector(".remove-event").addEventListener("click", () => {
         if (eventsList.children.length <= 2) {
-          alert("普通事件最少需要 2 項。");
+          alert("路上的考驗至少要準備 2 個。");
           return;
         }
         row.remove();
@@ -1262,7 +1830,7 @@
     function collectNormalEvents() {
       const rows = [...eventsList.querySelectorAll(".event-row")];
       if (rows.length < 2 || rows.length > 10) {
-        throw new Error("普通事件必須設定 2～10 項。");
+        throw new Error("路上的考驗要準備 2～10 個。");
       }
 
       return rows.map((row, index) => {
@@ -1272,10 +1840,10 @@
         const weight = Number(row.querySelector(".event-weight-input").value);
         const description = row.querySelector(".event-desc-input").value.trim();
 
-        if (!name) throw new Error(`第 ${index + 1} 個普通事件沒有名稱。`);
-        if (!Number.isFinite(baseAmount) || baseAmount < 0) throw new Error(`第 ${index + 1} 個事件的基礎數量不正確。`);
-        if (!unit) throw new Error(`第 ${index + 1} 個事件沒有單位。`);
-        if (!Number.isFinite(weight) || weight <= 0) throw new Error(`第 ${index + 1} 個事件的權重必須大於 0。`);
+        if (!name) throw new Error(`第 ${index + 1} 個考驗還沒取名字。`);
+        if (!Number.isFinite(baseAmount) || baseAmount < 0) throw new Error(`第 ${index + 1} 個考驗的起始數量不正確。`);
+        if (!unit) throw new Error(`第 ${index + 1} 個考驗還沒填單位。`);
+        if (!Number.isFinite(weight) || weight <= 0) throw new Error(`第 ${index + 1} 個考驗的出現頻率必須大於 0。`);
 
         return { id: index + 1, name, baseAmount, unit, weight, description };
       });
@@ -1294,7 +1862,7 @@
       const addBtn = type === "chance" ? addChanceBtn : addDestinyBtn;
       const count = list.children.length;
 
-      countEl.textContent = `目前 ${count} / 10 項`;
+      countEl.textContent = `已準備 ${count} / 10 張`;
       addBtn.disabled = count >= 10;
       addBtn.style.opacity = count >= 10 ? "0.5" : "1";
     }
@@ -1307,15 +1875,15 @@
       row.className = "simple-row";
       row.innerHTML = `
         <div class="field">
-          <label>${type === "chance" ? "機會內容" : "命運內容"}</label>
-          <input class="simple-event-input" type="text" maxlength="160" value="${escapeAttr(value)}" placeholder="輸入抽到後要顯示的內容">
+          <label>${type === "chance" ? "機會卡內容" : "命運卡內容"}</label>
+          <input class="simple-event-input" type="text" maxlength="160" value="${escapeAttr(value)}" placeholder="寫下抽到這張牌時要做的事">
         </div>
-        <button class="remove-event" type="button">刪除</button>
+        <button class="remove-event" type="button">移除</button>
       `;
 
       row.querySelector(".remove-event").addEventListener("click", () => {
         if (list.children.length <= 2) {
-          alert(`${type === "chance" ? "機會" : "命運"}事件最少需要 2 項。`);
+          alert(`${type === "chance" ? "機會卡" : "命運卡"}至少要準備 2 張。`);
           return;
         }
         row.remove();
@@ -1398,26 +1966,6 @@
       return Math.ceil(tileNumber / GAME_CONFIG.ZONE_SIZE);
     }
 
-    function buildSnakeNumbers() {
-      const visualNumbers = [];
-
-      for (let row = 0; row < GAME_CONFIG.ROWS; row++) {
-        const start = row * GAME_CONFIG.COLUMNS + 1;
-        const rowNumbers = Array.from(
-          { length: GAME_CONFIG.COLUMNS },
-          (_, col) => start + col
-        );
-
-        // 視覺上由上到下：
-        // 第1排 1 -> 14
-        // 第2排 28 <- 15
-        // 依此類推
-        if (row % 2 === 1) rowNumbers.reverse();
-        visualNumbers.push(...rowNumbers);
-      }
-
-      return visualNumbers;
-    }
 
     function getTileVisualType(tileNumber) {
       // 每 42 格一區，每區固定：
@@ -1553,26 +2101,12 @@
     // PLAYER UI
     // =========================
     function playerLocationText(player) {
-      if (!player.entered) return "場外";
+      if (!player.entered) return "還沒起跑";
       if (player.position === 0) return "起點";
-      if (player.position === GAME_CONFIG.END_POSITION) return "終點";
+      if (player.position === GAME_CONFIG.END_POSITION) return "逃脫出口";
       return `第 ${player.position} 格`;
     }
 
-    function syncMobileTurnUI() {
-      const current = state.players[state.currentPlayerIndex];
-
-      if (!current) {
-        mobileTurnPlayer.textContent = "—";
-        mobileTurnPosition.textContent = "場外";
-        mobileTurnStatus.textContent = status.textContent || "準備開始。";
-        return;
-      }
-
-      mobileTurnPlayer.textContent = `${current.name} 的回合`;
-      mobileTurnPosition.textContent = playerLocationText(current);
-      mobileTurnStatus.textContent = status.textContent || "";
-    }
 
     function renderPlayers() {
       document.querySelectorAll(".tokens").forEach(el => el.innerHTML = "");
@@ -1595,38 +2129,28 @@
       state.players.forEach((player, index) => {
         const card = document.createElement("div");
         card.className = "player-card" + (index === state.currentPlayerIndex ? " active" : "");
-        let zoneText = "尚未進入區域";
+        let zoneText = "還在等那個 6";
         if (player.position >= 1 && player.position <= GAME_CONFIG.TOTAL_TILES) {
-          zoneText = `區域 ${getZone(player.position)} ×${getZone(player.position)}`;
+          zoneText = `第 ${getZone(player.position)} 段逃亡區 ×${getZone(player.position)}`;
         } else if (player.position === GAME_CONFIG.END_POSITION) {
-          zoneText = "已抵達終點";
+          zoneText = "成功逃到出口";
         }
 
         card.innerHTML = `
           <div class="player-top">
             <span><span class="dot" style="background:${player.color}"></span>${escapeHtml(player.name)}</span>
-            <span>${player.entered ? "已進場" : "未進場"}</span>
+            <span>${player.entered ? "逃亡中" : "等著起跑"}</span>
           </div>
           <div class="meta">${playerLocationText(player)}｜${zoneText}</div>
-          <div class="meta">超過終點：<span class="failure-count">${player.overshoots} / ${GAME_CONFIG.MAX_OVERSHOOTS}</span></div>
+          <div class="meta">輪迴次數：<span class="failure-count">${player.overshoots} / ${GAME_CONFIG.MAX_OVERSHOOTS}</span></div>
         `;
         playerList.appendChild(card);
       });
 
       const current = state.players[state.currentPlayerIndex];
       turnName.textContent = current ? current.name : "—";
-      syncMobileTurnUI();
     }
 
-    function scrollToCurrentPlayer() {
-      const player = state.players[state.currentPlayerIndex];
-      if (!player || player.position < 0) return;
-
-      const tile = document.getElementById(`tile-${player.position}`);
-      if (tile) {
-        tile.scrollIntoView({ behavior: "smooth", block: "center", inline: "center" });
-      }
-    }
 
     // =========================
     // SPECIAL TILE SYSTEM
@@ -1691,7 +2215,7 @@
 
       if (tileType === "special") {
         if (!allowSpecial || state.turnAction.specialTriggered) {
-          status.textContent = `${player.name} 落在特殊格，但本回合已觸發過特殊移動，因此不再執行第二次特殊效果。`;
+          status.textContent = `${player.name} 又踩到命運急轉彎！但今晚惡魔只出手一次，這格先放你一馬。😈`;
           return "continue";
         }
 
@@ -1702,10 +2226,11 @@
         state.pendingSpecial.tile = position;
         state.pendingSpecial.effect = effect;
 
-        specialKicker.textContent = `第 ${position} 格｜特殊步驟格`;
+        specialKicker.textContent = `第 ${position} 格｜命運急轉彎`;
         specialEffectText.textContent = effect.label;
         specialOverlay.classList.remove("hidden");
         rollBtn.disabled = true;
+        saveGame();
 
         return "waiting";
       }
@@ -1734,7 +2259,7 @@
         player.position = 0;
         renderPlayers();
         scrollToPlayer(player);
-        status.textContent = `${player.name} 已回到起點。`;
+        status.textContent = `${player.name} 被一腳踹回起點！逃亡之路重新開始。😈`;
         await finishTurnAfterSpecial();
         specialConfirmBtn.disabled = false;
         return;
@@ -1744,7 +2269,7 @@
         player.position = Math.max(0, from - effect.amount);
         renderPlayers();
         scrollToPlayer(player);
-        status.textContent = `${player.name} 從第 ${from} 格${effect.label}，移動到${player.position === 0 ? "起點" : `第 ${player.position} 格`}。`;
+        status.textContent = `${player.name} 中招了！${effect.label}，現在來到${player.position === 0 ? "起點" : `第 ${player.position} 格`}。`;
 
         if (player.position >= 1) {
           const result = await resolveLanding(player, false);
@@ -1766,7 +2291,7 @@
           player.position = GAME_CONFIG.END_POSITION;
           renderPlayers();
           scrollToPlayer(player);
-          status.textContent = `${player.name} 因特殊移動精準抵達終點 211！`;
+          status.textContent = `${player.name} 被命運推了一把，竟然精準踩上逃脫出口 211！`;
           await delay(350);
           finishExactWin(player);
           state.rolling = false;
@@ -1780,8 +2305,8 @@
           renderPlayers();
           scrollToPlayer(player);
           status.textContent =
-            `${player.name} 因特殊移動超過終點，因此回到起點。` +
-            `目前失敗次數 ${player.overshoots} / ${GAME_CONFIG.MAX_OVERSHOOTS}。`;
+            `${player.name} 被命運推過頭啦！直接送回起點。😈 ` +
+            `輪迴次數 ${player.overshoots} / ${GAME_CONFIG.MAX_OVERSHOOTS}。`;
 
           if (player.overshoots >= GAME_CONFIG.MAX_OVERSHOOTS) {
             await delay(350);
@@ -1799,7 +2324,7 @@
         player.position = target;
         renderPlayers();
         scrollToPlayer(player);
-        status.textContent = `${player.name} 從第 ${from} 格${effect.label}，移動到第 ${player.position} 格。`;
+        status.textContent = `${player.name} 中招了！${effect.label}，現在停在第 ${player.position} 格。`;
 
         const result = await resolveLanding(player, false);
         if (result === "waiting" || result === "gameover") {
@@ -1821,7 +2346,8 @@
       rollBtn.disabled = false;
 
       const nextPlayer = state.players[state.currentPlayerIndex];
-      status.textContent = `${nextPlayer.name} 的回合。`;
+      status.textContent = `換 ${nextPlayer.name} 了，看看你能逃多遠。`;
+      saveGame();
     }
 
     // =========================
@@ -1847,10 +2373,6 @@
       return String(Math.round(value * 100) / 100);
     }
 
-    function shouldTriggerNormalEvent(position) {
-      if (position < 1 || position > GAME_CONFIG.TOTAL_TILES) return false;
-      return getTileVisualTypeByNumber(position) === "normal";
-    }
 
     function openNormalEvent(player) {
       const event = state.boardEvents[player.position];
@@ -1859,17 +2381,18 @@
         return;
       }
 
-      eventKicker.textContent = `第 ${player.position} 格｜區域 ${event.multiplier}`;
+      eventKicker.textContent = `第 ${player.position} 格｜難度 ×${event.multiplier}`;
       eventTitle.textContent = event.name;
       eventTile.textContent = `第 ${player.position} 格`;
       eventMultiplier.textContent = `×${event.multiplier}`;
       eventBaseAmount.textContent = `${formatAmount(event.baseAmount)} ${event.unit}`;
       eventFinalAmount.textContent = `${formatAmount(event.finalAmount)} ${event.unit}`;
-      eventDescription.textContent = event.description || "請完成本次指定事件。";
+      eventDescription.textContent = event.description || "想繼續逃？先把眼前這個考驗完成再說。😈";
 
       state.pendingTurnEnd = true;
       rollBtn.disabled = true;
       eventOverlay.classList.remove("hidden");
+      saveGame();
     }
 
     function closeNormalEventAndEndTurn() {
@@ -1885,7 +2408,8 @@
       state.rolling = false;
       rollBtn.disabled = false;
       const current = state.players[state.currentPlayerIndex];
-      status.textContent = `${current.name} 的回合。`;
+      status.textContent = `換 ${current.name} 了，逃亡繼續！`;
+      saveGame();
     }
 
     // =========================
@@ -1905,44 +2429,15 @@
     }
 
     function openCardDraw(type, player) {
-      const cards = shuffledCopy(getCardPool(type));
-
       state.cardDraw.type = type;
       state.cardDraw.playerId = player.id;
       state.cardDraw.tile = player.position;
       state.cardDraw.selectedIndex = null;
+      state.cardDraw.selectedContent = null;
+      state.cardDraw.currentCards = shuffledCopy(getCardPool(type));
 
-      cardDrawCard.classList.remove("carddraw-theme-chance", "carddraw-theme-destiny");
-      cardDrawCard.classList.add(type === "chance" ? "carddraw-theme-chance" : "carddraw-theme-destiny");
-
-      cardDrawKicker.textContent = `第 ${player.position} 格`;
-      cardDrawTitle.textContent = type === "chance" ? "機會抽卡" : "命運抽卡";
-      cardDrawResult.textContent = "";
-      cardDrawResult.classList.remove("show");
-      cardDrawConfirmBtn.classList.add("hidden");
-      cardGrid.innerHTML = "";
-
-      cards.forEach((content, index) => {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.className = "draw-card";
-        button.dataset.index = String(index);
-        button.dataset.content = content;
-        button.setAttribute("aria-label", `第 ${index + 1} 張蓋牌`);
-
-        button.innerHTML = `
-          <span class="draw-card-inner">
-            <span class="draw-card-face draw-card-front ${type === "chance" ? "chance-back" : "destiny-back"}"></span>
-            <span class="draw-card-face draw-card-back">${escapeHtml(content)}</span>
-          </span>
-        `;
-
-        button.addEventListener("click", () => selectDrawCard(button));
-        cardGrid.appendChild(button);
-      });
-
-      rollBtn.disabled = true;
-      cardDrawOverlay.classList.remove("hidden");
+      renderCardDrawFromState();
+      saveGame();
     }
 
     function selectDrawCard(selectedCard) {
@@ -1953,6 +2448,8 @@
       const content = selectedCard.dataset.content || "";
 
       state.cardDraw.selectedIndex = selectedIndex;
+      state.cardDraw.selectedContent = content;
+      saveGame();
 
       allCards.forEach((card, index) => {
         card.disabled = true;
@@ -1980,6 +2477,8 @@
       state.cardDraw.playerId = null;
       state.cardDraw.tile = null;
       state.cardDraw.selectedIndex = null;
+      state.cardDraw.selectedContent = null;
+      state.cardDraw.currentCards = [];
 
       nextTurn();
       state.turnAction.specialTriggered = false;
@@ -1988,7 +2487,8 @@
       rollBtn.disabled = false;
 
       const nextPlayer = state.players[state.currentPlayerIndex];
-      status.textContent = `${nextPlayer.name} 的回合。`;
+      status.textContent = `換 ${nextPlayer.name} 了，看看你能逃多遠。`;
+      saveGame();
     }
 
     // =========================
@@ -1999,12 +2499,6 @@
     }
 
     function getFinalDiceValue() {
-      if (Number.isInteger(state.forcedDice)) {
-        const value = state.forcedDice;
-        state.forcedDice = null;
-        debugForcedDice.value = "";
-        return value;
-      }
       return rollDiceValue();
     }
 
@@ -2028,9 +2522,9 @@
         if (result === 6) {
           player.entered = true;
           player.position = 0;
-          status.textContent = `${player.name} 擲到 6，成功進場並放到起點。本回合不前進。`;
+          status.textContent = `${player.name} 骰到 6！終於拿到逃亡資格，先站上起點——下回合正式開跑！`;
         } else {
-          status.textContent = `${player.name} 擲到 ${result}，尚未擲到 6，因此仍在場外。`;
+          status.textContent = `${player.name} 只骰到 ${result}，門還沒開。想起跑？先把 6 骰出來吧！😈`;
         }
       } else {
         const before = player.position;
@@ -2038,7 +2532,7 @@
 
         if (target === GAME_CONFIG.END_POSITION) {
           player.position = GAME_CONFIG.END_POSITION;
-          status.textContent = `${player.name}：${before} + ${result} = 211，精準抵達終點！`;
+          status.textContent = `${player.name} 骰到 ${result}，剛剛好踩上 211！這次真的逃出去了！`;
           renderPlayers();
           scrollToPlayer(player);
           await delay(500);
@@ -2052,8 +2546,8 @@
           player.overshoots += 1;
 
           status.textContent =
-            `${player.name}：${before} + ${result} = ${target}，超過終點 211，因此回到起點。` +
-            `目前失敗次數 ${player.overshoots} / ${GAME_CONFIG.MAX_OVERSHOOTS}。`;
+            `${player.name} 骰到 ${result}，結果衝過頭到 ${target}！啪——送回起點。😈 ` +
+            `輪迴次數 ${player.overshoots} / ${GAME_CONFIG.MAX_OVERSHOOTS}。`;
 
           renderPlayers();
           scrollToPlayer(player);
@@ -2067,7 +2561,7 @@
         } else {
           player.position = target;
           status.textContent =
-            `${player.name} 擲到 ${result}，從 ${before === 0 ? "起點" : `第 ${before} 格`} 前進到第 ${player.position} 格。`;
+            `${player.name} 骰到 ${result}，從 ${before === 0 ? "起點" : `第 ${before} 格`} 一口氣逃到第 ${player.position} 格！`;
 
           renderPlayers();
           scrollToPlayer(player);
@@ -2090,6 +2584,7 @@
 
       state.rolling = false;
       rollBtn.disabled = false;
+      saveGame();
     }
 
     function nextTurn() {
@@ -2101,11 +2596,12 @@
       rollBtn.disabled = true;
 
       gameOverIcon.textContent = "🏆";
-      gameOverTitle.textContent = `${winner.name} 獲勝！`;
+      gameOverTitle.textContent = `${winner.name} 成功逃脫！`;
       gameOverMessage.innerHTML =
-        `<span class="winner-badge">${escapeHtml(winner.name)}</span> 精準抵達終點 211，成為本局唯一勝利者。`;
+        `<span class="winner-badge">${escapeHtml(winner.name)}</span> 精準踩上逃脫出口 211！今晚只有你成功逃出去。🏆`;
 
       gameOverOverlay.classList.remove("hidden");
+      clearGameSave();
     }
 
     function finishFiveOvershoots(loser) {
@@ -2116,12 +2612,13 @@
       const winnerNames = winners.map(player => escapeHtml(player.name)).join("、");
 
       gameOverIcon.textContent = "🏁";
-      gameOverTitle.textContent = "遊戲結束";
+      gameOverTitle.textContent = `${loser.name} 陷入無限輪迴！`;
       gameOverMessage.innerHTML =
-        `<span class="danger-badge">${escapeHtml(loser.name)}</span> 已第 5 次超過終點，因此本局失敗。` +
-        `<br><span class="winner-badge">${winnerNames}</span> 共同獲勝。`;
+        `<span class="danger-badge">${escapeHtml(loser.name)}</span> 已經第 5 次衝過出口，被永遠困在逃亡之路裡了。😈` +
+        `<br><span class="winner-badge">${winnerNames}</span> 趁亂成功逃脫！`;
 
       gameOverOverlay.classList.remove("hidden");
+      clearGameSave();
     }
 
     function hideGameOver() {
@@ -2143,6 +2640,783 @@
     }
 
     // =========================
+    // SCREEN NAVIGATION & PRESET MODES
+    // =========================
+    function showOnlyScreen(screen) {
+      [homeScreen, choiceScreen, setupScreen, gameScreen].forEach(el => {
+        el.classList.add("hidden");
+      });
+      screen.classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function goHome() {
+      saveGame();
+      updateContinueButton();
+      showOnlyScreen(homeScreen);
+    }
+
+    let pendingLeaveAction = null;
+
+    function openLeaveConfirm(action) {
+      if (!state.started || state.gameOver) {
+        if (action === "home") goHome();
+        if (action === "setup") resetGame();
+        return;
+      }
+
+      // 避免在骰子動畫／棋子移動尚未完成時清除 state，造成非同步流程讀到空資料。
+      if (state.rolling) {
+        pendingLeaveAction = null;
+        leaveConfirmIcon.textContent = "🎲";
+        leaveConfirmTitle.textContent = "先別跑！這回合還沒演完";
+        leaveConfirmMessage.textContent = "先把眼前的擲骰、移動或事件處理完，再想著撤退。😈";
+        leaveConfirmOkBtn.textContent = "好啦，繼續逃";
+        leaveConfirmOkBtn.classList.remove("danger");
+        leaveConfirmCancelBtn.classList.add("hidden");
+        leaveConfirmOverlay.classList.remove("hidden");
+        leaveConfirmOkBtn.focus();
+        return;
+      }
+
+      pendingLeaveAction = action;
+      leaveConfirmOkBtn.classList.remove("danger");
+      leaveConfirmCancelBtn.classList.remove("hidden");
+
+      if (action === "home") {
+        leaveConfirmIcon.textContent = "💾";
+        leaveConfirmTitle.textContent = "先撤回首頁？";
+        leaveConfirmMessage.textContent =
+          "放心，逃亡進度已經偷偷存好了。回到首頁後，按「繼續上一局」就能接著逃。";
+        leaveConfirmOkBtn.textContent = "好，先撤回首頁";
+      } else {
+        leaveConfirmIcon.textContent = "⚠️";
+        leaveConfirmTitle.textContent = "回準備區重新整隊？";
+        leaveConfirmMessage.textContent =
+          "這一步走下去，目前這場逃亡就會直接結束，連存檔也會一起清掉。真的要重來嗎？";
+        leaveConfirmOkBtn.textContent = "結束這局，重新整隊";
+        leaveConfirmOkBtn.classList.add("danger");
+      }
+
+      leaveConfirmOverlay.classList.remove("hidden");
+      leaveConfirmCancelBtn.focus();
+    }
+
+    function closeLeaveConfirm() {
+      pendingLeaveAction = null;
+      leaveConfirmOverlay.classList.add("hidden");
+      leaveConfirmOkBtn.classList.remove("danger");
+      leaveConfirmCancelBtn.classList.remove("hidden");
+    }
+
+    function confirmLeaveGame() {
+      const action = pendingLeaveAction;
+      pendingLeaveAction = null;
+      leaveConfirmOverlay.classList.add("hidden");
+      leaveConfirmOkBtn.classList.remove("danger");
+      leaveConfirmCancelBtn.classList.remove("hidden");
+
+      if (!action) return;
+
+      if (action === "home") {
+        saveGame();
+        updateContinueButton();
+        showOnlyScreen(homeScreen);
+        return;
+      }
+
+      if (action === "setup") {
+        resetGame();
+      }
+    }
+
+    function goChoice() {
+      showOnlyScreen(choiceScreen);
+    }
+
+    // ============================================================
+    // 🛠️【可自行修改】自訂逃亡：進入設定頁時的預設內容
+    //
+    // 這裡只影響「自訂逃亡」第一次帶入設定頁的範例資料。
+    // 可修改：普通考驗、機會卡、命運卡的文字與數值。
+    // 建議不要修改：函式名稱、addEventRow / addSimpleEventRow 等程式結構。
+    //
+    // 普通考驗格式：
+    // { name: "名稱", baseAmount: 基礎數量, unit: "單位", weight: 出現頻率, description: "說明" }
+    // ============================================================
+    function prepareNewGameDefaults() {
+      playerCount.value = "2";
+      renderPlayerConfig();
+
+      eventsList.innerHTML = "";
+      addEventRow({
+        name: "深蹲",
+        baseAmount: 10,
+        unit: "下",
+        weight: 5,
+        description: "完成指定數量的深蹲。"
+      });
+      addEventRow({
+        name: "拍手",
+        baseAmount: 5,
+        unit: "次",
+        weight: 5,
+        description: "完成指定次數的拍手。"
+      });
+
+      chanceList.innerHTML = "";
+      destinyList.innerHTML = "";
+      addSimpleEventRow("chance", "指定一名玩家稱讚你一句");
+      addSimpleEventRow("chance", "所有玩家一起拍手 3 次");
+      addSimpleEventRow("destiny", "完成一次自選小挑戰");
+      addSimpleEventRow("destiny", "說出今天最開心的一件事");
+
+      updateEventCount();
+      updateSimpleCount("chance");
+      updateSimpleCount("destiny");
+
+      showOnlyScreen(setupScreen);
+    }
+
+
+    // ============================================================
+    // 😈【可自行修改】神秘玩法 1：《今晚豁出去》預設內容
+    //
+    // ▼ 普通考驗：allInNormalEvents
+    // ▼ 機會卡：  allInChanceEvents
+    // ▼ 命運卡：  allInDestinyEvents
+    //
+    // 普通考驗每一項可修改：
+    // name        = 顯示名稱
+    // baseAmount  = 基礎數量（會再乘上區域倍率 ×1～×5）
+    // unit        = 單位，例如「秒／次／句」
+    // weight      = 出現頻率，數字越大越常出現，不需要加總到 100
+    // description = 玩家踩到格子後看到的完整說明
+    //
+    // 機會卡／命運卡：直接修改雙引號內的文字即可。
+    // 建議保持每組 2～10 項；目前預設為各 10 項。
+    // ============================================================
+    function prepareTonightAllInPreset() {
+      playerCount.value = "2";
+      renderPlayerConfig();
+
+      // ---------- ①《今晚豁出去》普通考驗：從這裡開始修改 ----------
+      const allInNormalEvents = [
+        { name: "尷尬熱舞", baseAmount: 2, unit: "秒", weight: 3, description: "原地跳一段連你自己都看不懂的舞。放下包袱，扭就對了。" },
+        { name: "鬼臉暴擊", baseAmount: 1, unit: "次", weight: 3, description: "做出你人生最醜、最欠揍的一個鬼臉。" },
+        { name: "偶像出道", baseAmount: 2, unit: "秒", weight: 2, description: "假裝自己正在萬人演唱會上，唱跳都可以，氣勢不能輸。" },
+        { name: "動物附身", baseAmount: 1, unit: "次", weight: 2, description: "模仿任意一種動物，讓其他玩家猜你到底變成了什麼。" },
+        { name: "土味告白", baseAmount: 1, unit: "次", weight: 2, description: "指定一名玩家，送上一句肉麻到讓全場起雞皮疙瘩的告白。" },
+        { name: "失控走秀", baseAmount: 2, unit: "秒", weight: 2, description: "用你最浮誇、最有自信的方式走一段伸展台。" },
+        { name: "戲精上身", baseAmount: 1, unit: "次", weight: 2, description: "演出你突然中了頭獎的瞬間，越誇張越好。" },
+        { name: "中二宣言", baseAmount: 1, unit: "次", weight: 2, description: "大聲喊出一招你自創的中二必殺技，動作也要配好。" },
+        { name: "空氣吉他", baseAmount: 2, unit: "秒", weight: 2, description: "認真彈一段根本不存在的吉他，最好連表情都一起失控。" },
+        { name: "自信爆棚", baseAmount: 1, unit: "次", weight: 3, description: "用超跩、超有自信的語氣，大聲稱讚自己一次。" }
+      ];
+
+      // ---------- ②《今晚豁出去》機會卡：從這裡開始修改 ------------
+      const allInChanceEvents = [
+        "拖一個下水：指定一名玩家陪你一起完成下一個路上考驗。",
+        "公開處刑：指定一位玩家擺出你要求的姿勢 5 秒。",
+        "誰最丟臉？全場投票目前最有可能留下黑歷史的人。",
+        "模仿大賽：指定一名玩家模仿你，其他人評分到底像不像。",
+        "掌聲鼓勵：所有人用超浮誇的方式替你鼓掌 3 秒。",
+        "臨時經紀人：指定一位玩家用 10 秒把你介紹成世界級巨星。",
+        "命令一次：指定一名玩家喊出一句你指定的台詞。",
+        "交換尷尬：你和一名玩家同時做鬼臉，其他人決定誰比較慘。",
+        "逃過一劫：這張什麼都不用做。今天先放過你。😏",
+        "集體失控：全場一起做一個由你指定的動作。"
+      ];
+
+      // ---------- ③《今晚豁出去》命運卡：從這裡開始修改 ------------
+      const allInDestinyEvents = [
+        "偶像劇現場：指定一名玩家，深情看著對方 5 秒後說：『其實我一直都……算了。』",
+        "社死走秀：用你覺得最性感或最帥的姿勢走一段伸展台。",
+        "手機鈴聲本人版：用嘴巴模仿你的手機鈴聲。",
+        "人生頒獎典禮：假裝自己得了奧斯卡，發表 15 秒得獎感言。",
+        "霸道總裁附身：對指定玩家說一句尷尬到爆的霸總台詞。",
+        "空氣演唱會：唱一句你會的歌，而且必須加上舞台動作。",
+        "失戀現場：演出剛被甩掉的樣子 5 秒，越浮誇越好。",
+        "人類表情包：由其他玩家指定一個 emoji，你必須真人還原。",
+        "誰准你這麼有自信：看著大家，非常認真地說出三個自己的優點。",
+        "命運赦免：恭喜，這次不用社死——但請接受全場噓聲 3 秒。😈"
+      ];
+
+      eventsList.innerHTML = "";
+      allInNormalEvents.forEach(event => addEventRow(event));
+
+      chanceList.innerHTML = "";
+      allInChanceEvents.forEach(content => addSimpleEventRow("chance", content));
+
+      destinyList.innerHTML = "";
+      allInDestinyEvents.forEach(content => addSimpleEventRow("destiny", content));
+
+      updateEventCount();
+      updateSimpleCount("chance");
+      updateSimpleCount("destiny");
+
+      showOnlyScreen(setupScreen);
+    }
+
+    // ============================================================
+    // 🔞【可自行修改】神秘玩法 2：《今晚玩真的》預設內容
+    //
+    // ▼ 普通考驗：forRealNormalEvents
+    // ▼ 機會卡：  forRealChanceEvents
+    // ▼ 命運卡：  forRealDestinyEvents
+    //
+    // 修改方式同神秘玩法 1：
+    // 普通考驗改物件中的 name / baseAmount / unit / weight / description。
+    // 機會卡與命運卡直接改雙引號內的文字。
+    //
+    // ⚠️ 此玩法有 18+ 密碼鎖與成年確認流程。
+    // 這裡只建議修改「題目內容」，不要刪除密碼鎖與成年確認流程。
+    // ============================================================
+    function prepareTonightForRealPreset() {
+      playerCount.value = "2";
+      renderPlayerConfig();
+
+      // ---------- ①《今晚玩真的》普通考驗：從這裡開始修改 ----------
+      const forRealNormalEvents = [
+        { name: "深情對視", baseAmount: 2, unit: "秒", weight: 3, description: "找一位願意配合的玩家，認真對視。笑場也要撐到時間結束。" },
+        { name: "魅力走秀", baseAmount: 2, unit: "秒", weight: 2, description: "走出你自認最有魅力的一段伸展台，眼神和姿勢都不能偷懶。" },
+        { name: "土味情話", baseAmount: 1, unit: "句", weight: 3, description: "對一位玩家送上一句肉麻到讓全場想逃走的土味情話。" },
+        { name: "即興告白", baseAmount: 1, unit: "次", weight: 2, description: "挑一個現場物品，把它當成暗戀多年的人，認真告白一次。" },
+        { name: "撩人台詞", baseAmount: 1, unit: "句", weight: 2, description: "用你最有自信的語氣說一句偶像劇等級的撩人台詞。" },
+        { name: "社死熱舞", baseAmount: 3, unit: "秒", weight: 2, description: "沒有音樂也要跳。越認真，場面越失控。" },
+        { name: "魅惑表情", baseAmount: 1, unit: "次", weight: 2, description: "做一個你心中最迷人的表情，維持到其他玩家有人先笑出來。" },
+        { name: "戲劇性心碎", baseAmount: 2, unit: "秒", weight: 2, description: "演出剛被喜歡的人拒絕的瞬間，越像八點檔越好。" },
+        { name: "自戀宣言", baseAmount: 1, unit: "句", weight: 3, description: "看著全場，用非常認真的語氣說出一句『我真的很有魅力，因為……』。" },
+        { name: "社死招牌動作", baseAmount: 1, unit: "次", weight: 2, description: "創造一個只屬於你的超尷尬招牌姿勢，完整定格一次。" }
+      ];
+
+      // ---------- ②《今晚玩真的》機會卡：從這裡開始修改 ------------
+      const forRealChanceEvents = [
+        "眼神鎖定：指定一位願意配合的玩家，和你對視 10 秒。誰先笑誰輸。",
+        "全場評審：大家投票選出今晚最有可能先暈船的人，得票最高者必須發表 5 秒感言。",
+        "偶像劇搭檔：指定一位願意配合的玩家，和你即興演一段 10 秒偶像劇相遇橋段。",
+        "嘴甜一次：真心稱讚一位玩家的外表、氣質或今天的造型。不能只說『很好看』。",
+        "戀愛導師：指定一位玩家，用 10 秒教你一句他認為最有用的約會開場白。",
+        "公開選角：全場替你選一個『戀愛劇角色』，你要立刻用那個角色自我介紹一次。",
+        "黑歷史預告：用電影預告片的語氣，虛構一段自己的感情黑歷史。越戲劇化越好。",
+        "全場出題：大家替你選一個 emoji，你必須用臉完整還原並維持 5 秒。",
+        "逃過一劫：這張什麼都不用做。今晚難得有人放你一馬。😏",
+        "加碼社死：由全場替你指定一個姿勢，拍照不用真的拍，定格 5 秒就算完成。"
+      ];
+
+      // ---------- ③《今晚玩真的》命運卡：從這裡開始修改 ------------
+      const forRealDestinyEvents = [
+        "真心話：說出你覺得一個人最加分的特質。不想回答？改跳 10 秒社死熱舞。",
+        "心動瞬間：說一件最容易讓你對別人有好感的小事。不想回答？改跳 10 秒社死熱舞。",
+        "理想型速寫：用三個詞形容你的理想型，不能講『看感覺』。不想回答可改跳 10 秒熱舞。",
+        "大型告白現場：把一張椅子或任意物品當成你的暗戀對象，深情告白 10 秒。",
+        "被拒絕也要演：演出你鼓起勇氣告白，結果被秒拒絕後還要假裝沒事的樣子。",
+        "霸總模式：用最浮誇的霸道總裁語氣說一句『你今晚別想逃』，動作也要配上。",
+        "誰最危險：全場同時指向一位『最容易讓人暈船』的玩家，被指最多的人必須鞠躬致謝。",
+        "戀愛實境秀：假裝鏡頭正在拍你，對空氣說一段 10 秒的戀愛實境秀訪談。",
+        "社死自介：用交友節目參賽者的方式介紹自己 15 秒，越自信越好。",
+        "命運加碼：由其他玩家從『真心話』或『社死表演』二選一替你出題；若不想回答，一律可改做 10 秒熱舞。😈"
+      ];
+
+      eventsList.innerHTML = "";
+      forRealNormalEvents.forEach(event => addEventRow(event));
+
+      chanceList.innerHTML = "";
+      forRealChanceEvents.forEach(content => addSimpleEventRow("chance", content));
+
+      destinyList.innerHTML = "";
+      forRealDestinyEvents.forEach(content => addSimpleEventRow("destiny", content));
+
+      updateEventCount();
+      updateSimpleCount("chance");
+      updateSimpleCount("destiny");
+
+      showOnlyScreen(setupScreen);
+    }
+
+    // ========================================
+    // 🔐 成人玩法密碼設定
+    // 想修改密碼，只需要修改下面這一行
+    // ========================================
+    const ADULT_GAME_PASSWORD = "NoEscape18!";
+
+    let pendingPasswordPreset = null;
+
+    function isAdultPresetPasswordValid(password) {
+      return password === ADULT_GAME_PASSWORD;
+    }
+
+    function openAdultPassword(mode) {
+      pendingPasswordPreset = mode;
+      adultPasswordInput.value = "";
+      adultPasswordError.textContent = "";
+      adultPasswordUnlockBtn.disabled = false;
+
+      if (mode === "forReal") {
+        adultPasswordTitle.textContent = "🔐《今晚玩真的》已上鎖";
+        adultPasswordLead.textContent = "先輸入成人玩法密碼，正確後才能進入 18+ 確認。";
+      } else {
+        adultPasswordTitle.textContent = "🔐《今晚聽誰的》已上鎖";
+        adultPasswordLead.textContent = "先輸入成人玩法密碼，正確後才能進入 18+ 確認。";
+      }
+
+      adultPasswordOverlay.classList.remove("hidden");
+      setTimeout(() => adultPasswordInput.focus(), 80);
+    }
+
+    function closeAdultPassword() {
+      adultPasswordOverlay.classList.add("hidden");
+      adultPasswordInput.value = "";
+      adultPasswordError.textContent = "";
+      adultPasswordUnlockBtn.disabled = false;
+      pendingPasswordPreset = null;
+    }
+
+    function unlockAdultPreset() {
+      const password = adultPasswordInput.value;
+      if (!password) {
+        adultPasswordError.textContent = "先輸入密碼才能解鎖。😈";
+        adultPasswordInput.focus();
+        return;
+      }
+
+      adultPasswordUnlockBtn.disabled = true;
+      adultPasswordError.textContent = "正在確認密碼…";
+      const isValid = isAdultPresetPasswordValid(password);
+
+      if (!isValid) {
+        adultPasswordUnlockBtn.disabled = false;
+        adultPasswordInput.value = "";
+        adultPasswordError.textContent = "密碼不對，這扇門還不讓你進。😈";
+        adultPasswordInput.focus();
+        return;
+      }
+
+      const preset = pendingPasswordPreset;
+      closeAdultPassword();
+      openAdultWarning(preset);
+    }
+
+    let pendingAdultPreset = null;
+
+    function openAdultWarning(mode) {
+      pendingAdultPreset = mode;
+      adultAgeConsentCheck.checked = false;
+      adultWarningConfirmBtn.disabled = true;
+
+      if (mode === "forReal") {
+        adultWarningTitle.textContent = "成人限定｜《今晚玩真的》進入前先確認";
+        adultWarningLead.innerHTML =
+          "《今晚玩真的》包含曖昧互動、真心話與大型社死挑戰。" +
+          " <strong>未滿 18 歲請勿進入。</strong>";
+        adultWarningRules.innerHTML = `
+          <div>• 所有參與者都必須已滿 18 歲，並且自願參加。</div>
+          <div>• 任何人都可以拒絕回答不想公開的真心話，也不需要解釋原因。</div>
+          <div>• 不想回答或不想參與某個互動時，可以改做 10 秒社死熱舞或直接換題。</div>
+          <div>• 所有曖昧或互動內容都以雙方明確同意為前提，不得強迫任何玩家配合。</div>
+        `;
+      } else {
+        adultWarningTitle.textContent = "成人限定｜《今晚聽誰的》進入前先確認";
+        adultWarningLead.innerHTML =
+          "《今晚聽誰的》包含 BDSM 主題的支配／服從角色扮演、口令與羞恥感挑戰。" +
+          " <strong>未滿 18 歲請勿進入。</strong>";
+        adultWarningRules.innerHTML = `
+          <div>• 所有參與者都必須已滿 18 歲，並且自願參加。</div>
+          <div>• 任何人都可以隨時拒絕題目、停止角色扮演或改做替代挑戰。</div>
+          <div>• 建議開局前共同約定安全詞；一旦有人說出安全詞，所有互動立即停止。</div>
+          <div>• 本預設不需要也不鼓勵窒息、危險束縛、疼痛升級、脫衣或未經同意的身體接觸。</div>
+        `;
+      }
+
+      adultWarningOverlay.classList.remove("hidden");
+    }
+
+    function closeAdultWarning() {
+      adultWarningOverlay.classList.add("hidden");
+      adultAgeConsentCheck.checked = false;
+      adultWarningConfirmBtn.disabled = true;
+      pendingAdultPreset = null;
+    }
+
+    // ============================================================
+    // 🔞⛓️【可自行修改】神秘玩法 3：《今晚聽誰的》預設內容
+    //
+    // ▼ 普通考驗：adultNormalEvents
+    // ▼ 機會卡：  adultChanceEvents
+    // ▼ 命運卡：  adultDestinyEvents
+    //
+    // 修改方式同上：
+    // 普通考驗改 name / baseAmount / unit / weight / description。
+    // 機會卡與命運卡直接改雙引號內的文字。
+    //
+    // ⚠️ 此玩法為 18+ 主題。建議保留「成年、自願、可拒絕、安全詞、
+    //    不進行危險束縛／窒息／未經同意接觸」等安全界線。
+    // ============================================================
+    function prepareAdultBdsmPreset() {
+      playerCount.value = "2";
+      renderPlayerConfig();
+
+      // ---------- ①《今晚聽誰的》普通考驗：從這裡開始修改 ----------
+      const adultNormalEvents = [
+        { name: "服從定格", baseAmount: 2, unit: "秒", weight: 3, description: "由一位願意配合的成年玩家給你一個安全、非接觸的姿勢口令；照做並定格。任何人都可以拒絕或換題。" },
+        { name: "命令回覆", baseAmount: 1, unit: "句", weight: 3, description: "由玩家給你一句無害口令，你要用最服從的語氣回答『收到』或你們事先約定的回覆。" },
+        { name: "支配語氣", baseAmount: 1, unit: "句", weight: 2, description: "用冷靜又有壓迫感的語氣，對一位自願配合的玩家下達一句安全、非接觸的角色扮演口令。" },
+        { name: "稱呼規則", baseAmount: 1, unit: "次", weight: 2, description: "由對方自己選一個願意被稱呼的角色名稱，例如『長官』『女王』『主人』或其他稱呼，你必須認真叫一次。" },
+        { name: "眼神服從", baseAmount: 2, unit: "秒", weight: 2, description: "找一位願意配合的玩家，由對方說『看著我』後維持眼神接觸。任何一方不舒服即可立刻停止。" },
+        { name: "口令定格", baseAmount: 2, unit: "秒", weight: 3, description: "其他玩家喊『停』後立刻定格，直到時間結束。全程只做安全姿勢。" },
+        { name: "角色交換", baseAmount: 1, unit: "次", weight: 2, description: "這一次由你選擇扮演支配者或服從者，用一句台詞把角色演到底。" },
+        { name: "請求許可", baseAmount: 1, unit: "句", weight: 2, description: "用最入戲的方式，向一位自願扮演支配者的玩家請求一件無害小事，例如『我可以坐下嗎？』。" },
+        { name: "服從宣言", baseAmount: 1, unit: "句", weight: 2, description: "用角色扮演語氣說一句服從宣言；內容只限當下遊戲，不代表現實中的任何承諾。" },
+        { name: "安全詞演練", baseAmount: 1, unit: "次", weight: 3, description: "大聲說出你們開局前約定的安全詞，全場立刻停止動作 2 秒，確認每個人都知道如何喊停。" }
+      ];
+
+      // ---------- ②《今晚聽誰的》機會卡：從這裡開始修改 ------------
+      const adultChanceEvents = [
+        "角色指定：你可以選擇這一輪扮演支配者或服從者，並用一句台詞宣告角色。",
+        "一句命令：指定一位自願配合的成年玩家，給他一個安全、非接觸的小口令；對方可以拒絕並要求換題。",
+        "稱呼權：指定一位願意配合的玩家，讓他自己選擇今晚想被你怎麼稱呼，接著認真叫一次。",
+        "反轉支配：指定一位玩家和你交換角色 10 秒，原本的支配者改成服從者，服從者改成支配者。",
+        "全場審判：大家投票選出今晚『支配氣場』最強的人，得票最高者要用角色語氣發表 5 秒宣言。",
+        "服從測試：由一位願意配合的玩家連續給你 3 個簡單口令，例如站好、轉身、定格；不得涉及脫衣、疼痛或身體接觸。",
+        "安全詞護盾：這張卡可以直接安全過關。順便再確認一次全場的安全詞。",
+        "語氣調教：由其他玩家指定『冷淡、嚴厲、溫柔、傲慢』其中一種語氣，你要用那種方式說一句『今晚別想逃』。",
+        "服從者自介：用 10 秒把自己介紹成今晚新加入的服從者角色，越入戲越好。",
+        "支配者登場：用 10 秒把自己介紹成今晚的支配者角色，但所有命令都只限安全、雙方同意的遊戲內容。"
+      ];
+
+      // ---------- ③《今晚聽誰的》命運卡：從這裡開始修改 ------------
+      const adultDestinyEvents = [
+        "支配與服從：找一位自願配合的成年玩家，一人扮支配者、一人扮服從者；支配者給 3 個安全口令，服從者逐一完成。任何一方都可以喊停或換題。",
+        "安全詞壓力測試：由一位玩家連續給出幾個快速口令；你必須在其中一次主動使用安全詞，安全詞一出，全場立刻停止並鼓掌通過。",
+        "角色稱呼：由一位願意配合的玩家指定自己想被稱呼的角色名稱，你要用那個稱呼完成一段 10 秒的入戲對話。",
+        "姿態審判：全場共同指定一個安全、非接觸的角色姿勢，你定格 10 秒；不舒服可以直接換姿勢。",
+        "服從宣誓：用最認真的角色扮演語氣說出一句『今晚我願意遵守安全詞與界線』，說完由全場確認。",
+        "支配宣言：用強勢但不侮辱人的語氣，宣布三條只在這場遊戲有效的安全規則，例如『不舒服就喊停』『拒絕不用解釋』『安全詞最大』。",
+        "命令反轉：先由 A 給 B 一個安全口令，完成後立刻交換角色，由 B 給 A 一個安全口令。雙方都能拒絕。",
+        "服從者的選擇：其他玩家提供兩個無害角色任務，你自己選其中一個完成；你永遠保有選擇權。",
+        "支配者的克制：你獲得一次下命令的機會，但必須先問『你願意嗎？』，只有對方明確答應後才能繼續；沒有答應就直接換題。",
+        "成人模式終極考驗：全場選出一位支配者與一位服從者，進行 15 秒純口令角色扮演。禁止窒息、危險束縛、疼痛、脫衣與未經同意的觸碰；任一方可隨時喊停。🔞"
+      ];
+
+      eventsList.innerHTML = "";
+      adultNormalEvents.forEach(event => addEventRow(event));
+
+      chanceList.innerHTML = "";
+      adultChanceEvents.forEach(content => addSimpleEventRow("chance", content));
+
+      destinyList.innerHTML = "";
+      adultDestinyEvents.forEach(content => addSimpleEventRow("destiny", content));
+
+      updateEventCount();
+      updateSimpleCount("chance");
+      updateSimpleCount("destiny");
+
+      showOnlyScreen(setupScreen);
+    }
+
+    // =========================
+    // LOCAL SAVE SYSTEM
+    // =========================
+    const SAVE_KEY = "boardGame210_save_v1";
+    const SAVE_VERSION = 1;
+
+    function canUseLocalStorage() {
+      try {
+        const testKey = `${SAVE_KEY}_test`;
+        localStorage.setItem(testKey, "1");
+        localStorage.removeItem(testKey);
+        return true;
+      } catch (error) {
+        console.warn("localStorage 無法使用：", error);
+        return false;
+      }
+    }
+
+    const localStorageAvailable = canUseLocalStorage();
+
+    function createSaveData() {
+      return {
+        version: SAVE_VERSION,
+        savedAt: new Date().toISOString(),
+        players: state.players,
+        currentPlayerIndex: state.currentPlayerIndex,
+        started: state.started,
+        normalEvents: state.normalEvents,
+        boardEvents: state.boardEvents,
+        chanceEvents: state.chanceEvents,
+        destinyEvents: state.destinyEvents,
+        chanceCards: state.chanceCards,
+        destinyCards: state.destinyCards,
+        pendingTurnEnd: state.pendingTurnEnd,
+        cardDraw: state.cardDraw,
+        turnAction: state.turnAction,
+        pendingSpecial: state.pendingSpecial,
+        statusText: status.textContent || "",
+        diceText: dice.textContent || "?"
+      };
+    }
+
+    function saveGame() {
+      if (!localStorageAvailable || !state.started || state.gameOver || !state.players.length) return;
+
+      const hasPendingInteraction =
+        state.pendingTurnEnd ||
+        Boolean(state.cardDraw?.type) ||
+        Boolean(state.pendingSpecial?.effect);
+
+      // 擲骰／移動動畫進行到一半時不覆寫穩定存檔，避免重新開啟後重複移動。
+      if (state.rolling && !hasPendingInteraction) return;
+
+      try {
+        localStorage.setItem(SAVE_KEY, JSON.stringify(createSaveData()));
+        updateContinueButton();
+      } catch (error) {
+        console.warn("遊戲進度儲存失敗：", error);
+      }
+    }
+
+    function clearGameSave() {
+      if (!localStorageAvailable) return;
+      try {
+        localStorage.removeItem(SAVE_KEY);
+      } catch (error) {
+        console.warn("清除遊戲存檔失敗：", error);
+      }
+      updateContinueButton();
+    }
+
+    function loadGameSave() {
+      if (!localStorageAvailable) return null;
+
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (!raw) return null;
+
+        const saved = JSON.parse(raw);
+        const valid =
+          saved &&
+          saved.version === SAVE_VERSION &&
+          saved.started === true &&
+          Array.isArray(saved.players) &&
+          saved.players.length >= 2 &&
+          saved.players.length <= 4 &&
+          saved.boardEvents &&
+          typeof saved.boardEvents === "object";
+
+        if (!valid) {
+          localStorage.removeItem(SAVE_KEY);
+          return null;
+        }
+
+        return saved;
+      } catch (error) {
+        console.warn("遊戲存檔讀取失敗：", error);
+        try { localStorage.removeItem(SAVE_KEY); } catch (_) {}
+        return null;
+      }
+    }
+
+    function updateContinueButton() {
+      if (!continueGameBtn || !continueGameMeta) return;
+      const saved = loadGameSave();
+
+      if (!saved) {
+        continueGameBtn.classList.add("hidden");
+        continueGameMeta.classList.add("hidden");
+        continueGameMeta.textContent = "";
+        return;
+      }
+
+      continueGameBtn.classList.remove("hidden");
+      continueGameMeta.classList.remove("hidden");
+
+      const savedDate = new Date(saved.savedAt);
+      const timeText = Number.isNaN(savedDate.getTime())
+        ? "已有可繼續的遊戲進度"
+        : `上次自動存檔：${savedDate.toLocaleString("zh-TW", { hour12: false })}`;
+      continueGameMeta.textContent = timeText;
+    }
+
+    function applySavedSetupToEditors(saved) {
+      const count = Math.min(4, Math.max(2, saved.players.length));
+      playerCount.value = String(count);
+      renderPlayerConfig();
+
+      saved.players.slice(0, count).forEach((player, index) => {
+        const nameInput = document.getElementById(`name-${index}`);
+        const colorInput = document.getElementById(`color-${index}`);
+        if (nameInput) nameInput.value = player.name || `玩家${index + 1}`;
+        if (colorInput && player.color) colorInput.value = player.color;
+      });
+
+      eventsList.innerHTML = "";
+      (saved.normalEvents || []).forEach(event => addEventRow(event));
+      if (eventsList.children.length < 2) renderEventEditor(2);
+      updateEventCount();
+
+      chanceList.innerHTML = "";
+      (saved.chanceEvents || []).forEach(item => addSimpleEventRow("chance", item));
+      while (chanceList.children.length < 2) {
+        addSimpleEventRow("chance", defaultSimpleEvent("chance", chanceList.children.length));
+      }
+
+      destinyList.innerHTML = "";
+      (saved.destinyEvents || []).forEach(item => addSimpleEventRow("destiny", item));
+      while (destinyList.children.length < 2) {
+        addSimpleEventRow("destiny", defaultSimpleEvent("destiny", destinyList.children.length));
+      }
+
+      updateSimpleCount("chance");
+      updateSimpleCount("destiny");
+    }
+
+    function renderCardDrawFromState() {
+      const type = state.cardDraw.type;
+      const player = state.players.find(p => p.id === state.cardDraw.playerId);
+      if (!type || !player) return false;
+
+      let cards = Array.isArray(state.cardDraw.currentCards) ? state.cardDraw.currentCards : [];
+      if (!cards.length) {
+        cards = shuffledCopy(getCardPool(type));
+        state.cardDraw.currentCards = cards;
+      }
+
+      cardDrawCard.classList.remove("carddraw-theme-chance", "carddraw-theme-destiny");
+      cardDrawCard.classList.add(type === "chance" ? "carddraw-theme-chance" : "carddraw-theme-destiny");
+      cardDrawKicker.textContent = `第 ${state.cardDraw.tile ?? player.position} 格`;
+      cardDrawTitle.textContent = type === "chance" ? "🎲 機會來敲門" : "🔮 命運找上你了";
+      cardDrawResult.textContent = "";
+      cardDrawResult.classList.remove("show");
+      cardDrawConfirmBtn.classList.add("hidden");
+      cardGrid.innerHTML = "";
+
+      cards.forEach((content, index) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "draw-card";
+        button.dataset.index = String(index);
+        button.dataset.content = content;
+        button.setAttribute("aria-label", `第 ${index + 1} 張蓋牌`);
+        button.innerHTML = `
+          <span class="draw-card-inner">
+            <span class="draw-card-face draw-card-front ${type === "chance" ? "chance-back" : "destiny-back"}"></span>
+            <span class="draw-card-face draw-card-back">${escapeHtml(content)}</span>
+          </span>
+        `;
+
+        if (state.cardDraw.selectedIndex !== null) {
+          button.disabled = true;
+          if (index === state.cardDraw.selectedIndex) {
+            button.classList.add("revealed", "selected");
+            button.classList.add(type === "chance" ? "chance-selected" : "destiny-selected");
+          } else {
+            button.classList.add("dimmed");
+          }
+        } else {
+          button.addEventListener("click", () => selectDrawCard(button));
+        }
+
+        cardGrid.appendChild(button);
+      });
+
+      if (state.cardDraw.selectedIndex !== null) {
+        const content = state.cardDraw.selectedContent || cards[state.cardDraw.selectedIndex] || "";
+        state.cardDraw.selectedContent = content;
+        cardDrawResult.textContent = content;
+        cardDrawResult.classList.add("show");
+        cardDrawConfirmBtn.classList.remove("hidden");
+      }
+
+      rollBtn.disabled = true;
+      cardDrawOverlay.classList.remove("hidden");
+      return true;
+    }
+
+    function restorePendingInteraction() {
+      specialOverlay.classList.add("hidden");
+      cardDrawOverlay.classList.add("hidden");
+      eventOverlay.classList.add("hidden");
+      leaveConfirmOverlay.classList.add("hidden");
+      pendingLeaveAction = null;
+      hideGameOver();
+
+      if (state.pendingSpecial && state.pendingSpecial.effect) {
+        const effect = state.pendingSpecial.effect;
+        specialKicker.textContent = `第 ${state.pendingSpecial.tile} 格｜命運急轉彎`;
+        specialEffectText.textContent = effect.label;
+        specialConfirmBtn.disabled = false;
+        specialOverlay.classList.remove("hidden");
+        rollBtn.disabled = true;
+        return;
+      }
+
+      if (state.cardDraw && state.cardDraw.type) {
+        renderCardDrawFromState();
+        return;
+      }
+
+      if (state.pendingTurnEnd) {
+        const player = state.players[state.currentPlayerIndex];
+        if (player && player.position >= 1) {
+          openNormalEvent(player);
+          return;
+        }
+      }
+
+      rollBtn.disabled = false;
+    }
+
+    function continueSavedGame() {
+      const saved = loadGameSave();
+      if (!saved) {
+        updateContinueButton();
+        alert("目前找不到可繼續的遊戲存檔。");
+        return;
+      }
+
+      state.players = saved.players;
+      state.currentPlayerIndex = Math.min(saved.currentPlayerIndex || 0, state.players.length - 1);
+      state.started = true;
+      state.rolling = false;
+      state.gameOver = false;
+      state.normalEvents = saved.normalEvents || [];
+      state.boardEvents = saved.boardEvents || {};
+      state.chanceEvents = saved.chanceEvents || [];
+      state.destinyEvents = saved.destinyEvents || [];
+      state.chanceCards = saved.chanceCards || buildTenCardPool(state.chanceEvents);
+      state.destinyCards = saved.destinyCards || buildTenCardPool(state.destinyEvents);
+      state.pendingTurnEnd = Boolean(saved.pendingTurnEnd);
+      state.cardDraw = {
+        type: saved.cardDraw?.type ?? null,
+        playerId: saved.cardDraw?.playerId ?? null,
+        tile: saved.cardDraw?.tile ?? null,
+        selectedIndex: saved.cardDraw?.selectedIndex ?? null,
+        selectedContent: saved.cardDraw?.selectedContent ?? null,
+        currentCards: Array.isArray(saved.cardDraw?.currentCards) ? saved.cardDraw.currentCards : []
+      };
+      state.turnAction = {
+        specialTriggered: Boolean(saved.turnAction?.specialTriggered)
+      };
+      state.pendingSpecial = {
+        playerId: saved.pendingSpecial?.playerId ?? null,
+        tile: saved.pendingSpecial?.tile ?? null,
+        effect: saved.pendingSpecial?.effect ?? null
+      };
+
+      applySavedSetupToEditors(saved);
+      renderBoard();
+      renderPlayers();
+      dice.textContent = saved.diceText || "?";
+      status.textContent = saved.statusText || `換 ${state.players[state.currentPlayerIndex].name} 了，逃亡繼續！`;
+
+      showOnlyScreen(gameScreen);
+      restorePendingInteraction();
+
+      const current = state.players[state.currentPlayerIndex];
+      if (current) setTimeout(() => scrollToPlayer(current), 120);
+    }
+
+    // =========================
     // GAME FLOW
     // =========================
     function startGame() {
@@ -2155,7 +3429,7 @@
         state.destinyCards = buildTenCardPool(state.destinyEvents);
         beginFreshGame();
       } catch (error) {
-        alert(error.message || "遊戲設定有錯誤，請檢查後再試一次。");
+        alert(error.message || "還有逃亡準備沒弄好，檢查一下再出發！");
       }
     }
 
@@ -2170,13 +3444,14 @@
       state.started = true;
       state.rolling = false;
       state.gameOver = false;
-      state.forcedDice = null;
       state.pendingTurnEnd = false;
       state.turnAction.specialTriggered = false;
 
       specialOverlay.classList.add("hidden");
       cardDrawOverlay.classList.add("hidden");
       eventOverlay.classList.add("hidden");
+      leaveConfirmOverlay.classList.add("hidden");
+      pendingLeaveAction = null;
       hideGameOver();
 
       assignNormalEventsToBoard();
@@ -2184,11 +3459,11 @@
       renderPlayers();
 
       dice.textContent = "?";
-      status.textContent = `${state.players[0].name} 先開始。尚未進場時，必須擲到 6。`;
+      status.textContent = `${state.players[0].name} 先來！想踏上逃亡之路，先把 6 骰出來吧。😈`;
       rollBtn.disabled = false;
 
-      setupScreen.classList.add("hidden");
-      gameScreen.classList.remove("hidden");
+      showOnlyScreen(gameScreen);
+      saveGame();
     }
 
     function restartSamePlayers() {
@@ -2202,56 +3477,36 @@
       state.started = false;
       state.rolling = false;
       state.gameOver = false;
-      state.forcedDice = null;
       state.pendingTurnEnd = false;
+      state.cardDraw.type = null;
+      state.cardDraw.playerId = null;
+      state.cardDraw.tile = null;
+      state.cardDraw.selectedIndex = null;
+      state.cardDraw.selectedContent = null;
+      state.cardDraw.currentCards = [];
       state.turnAction.specialTriggered = false;
+      state.pendingSpecial.playerId = null;
+      state.pendingSpecial.tile = null;
+      state.pendingSpecial.effect = null;
+      state.normalEvents = [];
+      state.boardEvents = {};
+      state.chanceEvents = [];
+      state.destinyEvents = [];
+      state.chanceCards = [];
+      state.destinyCards = [];
 
       specialOverlay.classList.add("hidden");
       cardDrawOverlay.classList.add("hidden");
       eventOverlay.classList.add("hidden");
+      leaveConfirmOverlay.classList.add("hidden");
+      pendingLeaveAction = null;
+      leaveConfirmCancelBtn.classList.remove("hidden");
       hideGameOver();
-      gameScreen.classList.add("hidden");
-      setupScreen.classList.remove("hidden");
-      renderPlayerConfig();
-    renderEventEditor(2);
-    renderSimpleEditors();
+      clearGameSave();
+
+      showOnlyScreen(setupScreen);
     }
 
-    // =========================
-    // PHASE 2 DEBUG TOOLS
-    // =========================
-    function getCurrentPlayer() {
-      return state.players[state.currentPlayerIndex];
-    }
-
-    function debugEnterCurrentPlayer() {
-      if (!state.started || state.gameOver) return;
-      const player = getCurrentPlayer();
-      player.entered = true;
-      player.position = 0;
-      status.textContent = `[測試] ${player.name} 已直接設為進場並放在起點。`;
-      renderPlayers();
-      scrollToPlayer(player);
-    }
-
-    function debugMoveCurrentPlayerNearEnd() {
-      if (!state.started || state.gameOver) return;
-      const player = getCurrentPlayer();
-      player.entered = true;
-      player.position = 208;
-      status.textContent = `[測試] ${player.name} 已移到第 208 格。`;
-      renderPlayers();
-      scrollToPlayer(player);
-    }
-
-    function debugSetFourOvershoots() {
-      if (!state.started || state.gameOver) return;
-      const player = getCurrentPlayer();
-      player.entered = true;
-      player.overshoots = 4;
-      status.textContent = `[測試] ${player.name} 的超過終點次數已設為 4 / 5。`;
-      renderPlayers();
-    }
 
     // =========================
     // HELPERS
@@ -2273,22 +3528,49 @@
       return escapeHtml(text);
     }
 
-    const statusObserver = new MutationObserver(() => {
-      syncMobileTurnUI();
-    });
-    statusObserver.observe(status, {
-      childList: true,
-      characterData: true,
-      subtree: true
-    });
 
     // =========================
-    // EVENTS
+    // APP INITIALIZATION & EVENTS
     // =========================
+    window.addEventListener("pagehide", saveGame);
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "hidden") saveGame();
+    });
+
+    homeCreateBtn.addEventListener("click", goChoice);
+    continueGameBtn.addEventListener("click", continueSavedGame);
+    choiceHomeBtn.addEventListener("click", goHome);
+    newGameBtn.addEventListener("click", prepareNewGameDefaults);
+    tonightAllInBtn.addEventListener("click", prepareTonightAllInPreset);
+    tonightForRealBtn.addEventListener("click", () => openAdultPassword("forReal"));
+    adultBdsmBtn.addEventListener("click", () => openAdultPassword("bdsm"));
+    adultPasswordCancelBtn.addEventListener("click", closeAdultPassword);
+    adultPasswordUnlockBtn.addEventListener("click", unlockAdultPreset);
+    adultPasswordInput.addEventListener("keydown", event => {
+      if (event.key === "Enter") unlockAdultPreset();
+    });
+    adultAgeConsentCheck.addEventListener("change", () => {
+      adultWarningConfirmBtn.disabled = !adultAgeConsentCheck.checked;
+    });
+    adultWarningCancelBtn.addEventListener("click", closeAdultWarning);
+    adultWarningConfirmBtn.addEventListener("click", () => {
+      if (!adultAgeConsentCheck.checked) return;
+      const preset = pendingAdultPreset;
+      closeAdultWarning();
+      if (preset === "forReal") {
+        prepareTonightForRealPreset();
+      } else if (preset === "bdsm") {
+        prepareAdultBdsmPreset();
+      }
+    });
+    setupBackChoiceBtn.addEventListener("click", goChoice);
+    setupHomeBtn.addEventListener("click", goHome);
+    gameHomeBtn.addEventListener("click", () => openLeaveConfirm("home"));
+
     playerCount.addEventListener("change", renderPlayerConfig);
     addEventBtn.addEventListener("click", () => {
       if (eventsList.children.length >= 10) {
-        alert("普通事件最多只能設定 10 項。");
+        alert("路上的考驗最多只能準備 10 個。");
         return;
       }
       addEventRow();
@@ -2297,7 +3579,7 @@
 
     addChanceBtn.addEventListener("click", () => {
       if (chanceList.children.length >= 10) {
-        alert("機會事件最多只能設定 10 項。");
+        alert("機會卡最多只能準備 10 張。");
         return;
       }
       addSimpleEventRow("chance");
@@ -2305,7 +3587,7 @@
 
     addDestinyBtn.addEventListener("click", () => {
       if (destinyList.children.length >= 10) {
-        alert("命運事件最多只能設定 10 項。");
+        alert("命運卡最多只能準備 10 張。");
         return;
       }
       addSimpleEventRow("destiny");
@@ -2316,19 +3598,18 @@
     specialConfirmBtn.addEventListener("click", confirmAndExecuteSpecial);
     startBtn.addEventListener("click", startGame);
     rollBtn.addEventListener("click", handleRoll);
-    resetBtn.addEventListener("click", resetGame);
+    resetBtn.addEventListener("click", () => openLeaveConfirm("setup"));
     restartSameBtn.addEventListener("click", restartSamePlayers);
     backSetupBtn.addEventListener("click", resetGame);
+    leaveConfirmCancelBtn.addEventListener("click", closeLeaveConfirm);
+    leaveConfirmOkBtn.addEventListener("click", confirmLeaveGame);
 
-    debugEnterBtn.addEventListener("click", debugEnterCurrentPlayer);
-    debugNearEndBtn.addEventListener("click", debugMoveCurrentPlayerNearEnd);
-    debugFourFailsBtn.addEventListener("click", debugSetFourOvershoots);
-    debugForcedDice.addEventListener("change", () => {
-      const value = Number(debugForcedDice.value);
-      state.forcedDice = Number.isInteger(value) && value >= 1 && value <= 6 ? value : null;
-    });
 
     renderPlayerConfig();
+    renderEventEditor(2);
+    renderSimpleEditors();
+    updateContinueButton();
+    showOnlyScreen(homeScreen);
   </script>
 </body>
 </html>

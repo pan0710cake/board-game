@@ -1334,7 +1334,7 @@
           <span class="choice-badge">現在就能玩</span>
           <div class="choice-icon">🎲</div>
           <h3>自訂逃亡</h3>
-          <p>今晚誰要做什麼，由你們自己決定。設定玩家與事件，打造一條只屬於你們的逃亡之路。</p>
+          <p>今晚誰要做什麼，由你們自己決定。設定玩家與事件，打造一條專屬於你們的逃亡之路。</p>
           <button id="newGameBtn" class="choice-action" type="button">自己出題，開始逃亡</button>
         </div>
 
@@ -1350,7 +1350,7 @@
           <span class="choice-badge adult-badge">🔞 成人限定</span>
           <span class="choice-badge password-badge" style="margin-left:6px">🔐 密碼鎖</span>
           <div class="choice-icon">🔥</div>
-          <h3>今晚玩真的</h3>
+          <h3>屁屁大挑戰</h3>
           <p>第一關只是熱身。這次要面對曖昧、真心話和大型社死現場。只限全員滿 18 歲、自願同意後進入。😈</p>
           <button id="tonightForRealBtn" class="choice-action for-real-action" type="button">🔐 輸入密碼解鎖</button>
         </div>
@@ -2859,7 +2859,7 @@
     }
 
     // ============================================================
-    // 🔞【可自行修改】神秘玩法 2：《今晚玩真的》預設內容
+    // 🔞【可自行修改】神秘玩法 2：《屁屁大挑戰》預設內容
     //
     // ▼ 普通考驗：forRealNormalEvents
     // ▼ 機會卡：  forRealChanceEvents
@@ -2876,21 +2876,19 @@
       playerCount.value = "2";
       renderPlayerConfig();
 
-      // ---------- ①《今晚玩真的》普通考驗：從這裡開始修改 ----------
+      // ---------- ①《屁屁大挑戰》普通考驗：從這裡開始修改 ----------
       const forRealNormalEvents = [
-        { name: "深情對視", baseAmount: 2, unit: "秒", weight: 3, description: "找一位願意配合的玩家，認真對視。笑場也要撐到時間結束。" },
-        { name: "魅力走秀", baseAmount: 2, unit: "秒", weight: 2, description: "走出你自認最有魅力的一段伸展台，眼神和姿勢都不能偷懶。" },
-        { name: "土味情話", baseAmount: 1, unit: "句", weight: 3, description: "對一位玩家送上一句肉麻到讓全場想逃走的土味情話。" },
-        { name: "即興告白", baseAmount: 1, unit: "次", weight: 2, description: "挑一個現場物品，把它當成暗戀多年的人，認真告白一次。" },
-        { name: "撩人台詞", baseAmount: 1, unit: "句", weight: 2, description: "用你最有自信的語氣說一句偶像劇等級的撩人台詞。" },
-        { name: "社死熱舞", baseAmount: 3, unit: "秒", weight: 2, description: "沒有音樂也要跳。越認真，場面越失控。" },
-        { name: "魅惑表情", baseAmount: 1, unit: "次", weight: 2, description: "做一個你心中最迷人的表情，維持到其他玩家有人先笑出來。" },
-        { name: "戲劇性心碎", baseAmount: 2, unit: "秒", weight: 2, description: "演出剛被喜歡的人拒絕的瞬間，越像八點檔越好。" },
-        { name: "自戀宣言", baseAmount: 1, unit: "句", weight: 3, description: "看著全場，用非常認真的語氣說出一句『我真的很有魅力，因為……』。" },
-        { name: "社死招牌動作", baseAmount: 1, unit: "次", weight: 2, description: "創造一個只屬於你的超尷尬招牌姿勢，完整定格一次。" }
+        { name: "姿勢：OTK", baseAmount: 10, unit: "下", weight: 3, description: "找一位願意配合的玩家，認真對視。笑場也要撐到時間結束。" },
+        { name: "姿勢：平趴", baseAmount: 10, unit: "下", weight: 3, description: "走出你自認最有魅力的一段伸展台，眼神和姿勢都不能偷懶。" },
+        { name: "姿勢：跪趴", baseAmount: 10, unit: "下", weight: 3, description: "對一位玩家送上一句肉麻到讓全場想逃走的土味情話。" },
+        { name: "姿勢：跪直", baseAmount: 10, unit: "下", weight: 2, description: "挑一個現場物品，把它當成暗戀多年的人，認真告白一次。" },
+        { name: "姿勢：站立扶牆", baseAmount: 10, unit: "下", weight: 2, description: "用你最有自信的語氣說一句偶像劇等級的撩人台詞。" },
+        { name: "姿勢：彎腰抓腳踝", baseAmount: 10, unit: "下", weight: 1, description: "沒有音樂也要跳。越認真，場面越失控。" },
+        { name: "姿勢：尿布式", baseAmount: 10, unit: "下", weight: 1, description: "做一個你心中最迷人的表情，維持到其他玩家有人先笑出來。" },
+        { name: "姿勢：趴桌子", baseAmount: 10, unit: "下", weight: 2, description: "演出剛被喜歡的人拒絕的瞬間，越像八點檔越好。" },
       ];
 
-      // ---------- ②《今晚玩真的》機會卡：從這裡開始修改 ------------
+      // ---------- ②《屁屁大挑戰》機會卡：從這裡開始修改 ------------
       const forRealChanceEvents = [
         "眼神鎖定：指定一位願意配合的玩家，和你對視 10 秒。誰先笑誰輸。",
         "全場評審：大家投票選出今晚最有可能先暈船的人，得票最高者必須發表 5 秒感言。",
@@ -2904,7 +2902,7 @@
         "加碼社死：由全場替你指定一個姿勢，拍照不用真的拍，定格 5 秒就算完成。"
       ];
 
-      // ---------- ③《今晚玩真的》命運卡：從這裡開始修改 ------------
+      // ---------- ③《屁屁大挑戰》命運卡：從這裡開始修改 ------------
       const forRealDestinyEvents = [
         "真心話：說出你覺得一個人最加分的特質。不想回答？改跳 10 秒社死熱舞。",
         "心動瞬間：說一件最容易讓你對別人有好感的小事。不想回答？改跳 10 秒社死熱舞。",
@@ -2932,110 +2930,6 @@
       updateSimpleCount("destiny");
 
       showOnlyScreen(setupScreen);
-    }
-
-    // ========================================
-    // 🔐 成人玩法密碼設定
-    // 想修改密碼，只需要修改下面這一行
-    // ========================================
-    const ADULT_GAME_PASSWORD = "NoEscape18!";
-
-    let pendingPasswordPreset = null;
-
-    function isAdultPresetPasswordValid(password) {
-      return password === ADULT_GAME_PASSWORD;
-    }
-
-    function openAdultPassword(mode) {
-      pendingPasswordPreset = mode;
-      adultPasswordInput.value = "";
-      adultPasswordError.textContent = "";
-      adultPasswordUnlockBtn.disabled = false;
-
-      if (mode === "forReal") {
-        adultPasswordTitle.textContent = "🔐《今晚玩真的》已上鎖";
-        adultPasswordLead.textContent = "先輸入成人玩法密碼，正確後才能進入 18+ 確認。";
-      } else {
-        adultPasswordTitle.textContent = "🔐《今晚聽誰的》已上鎖";
-        adultPasswordLead.textContent = "先輸入成人玩法密碼，正確後才能進入 18+ 確認。";
-      }
-
-      adultPasswordOverlay.classList.remove("hidden");
-      setTimeout(() => adultPasswordInput.focus(), 80);
-    }
-
-    function closeAdultPassword() {
-      adultPasswordOverlay.classList.add("hidden");
-      adultPasswordInput.value = "";
-      adultPasswordError.textContent = "";
-      adultPasswordUnlockBtn.disabled = false;
-      pendingPasswordPreset = null;
-    }
-
-    function unlockAdultPreset() {
-      const password = adultPasswordInput.value;
-      if (!password) {
-        adultPasswordError.textContent = "先輸入密碼才能解鎖。😈";
-        adultPasswordInput.focus();
-        return;
-      }
-
-      adultPasswordUnlockBtn.disabled = true;
-      adultPasswordError.textContent = "正在確認密碼…";
-      const isValid = isAdultPresetPasswordValid(password);
-
-      if (!isValid) {
-        adultPasswordUnlockBtn.disabled = false;
-        adultPasswordInput.value = "";
-        adultPasswordError.textContent = "密碼不對，這扇門還不讓你進。😈";
-        adultPasswordInput.focus();
-        return;
-      }
-
-      const preset = pendingPasswordPreset;
-      closeAdultPassword();
-      openAdultWarning(preset);
-    }
-
-    let pendingAdultPreset = null;
-
-    function openAdultWarning(mode) {
-      pendingAdultPreset = mode;
-      adultAgeConsentCheck.checked = false;
-      adultWarningConfirmBtn.disabled = true;
-
-      if (mode === "forReal") {
-        adultWarningTitle.textContent = "成人限定｜《今晚玩真的》進入前先確認";
-        adultWarningLead.innerHTML =
-          "《今晚玩真的》包含曖昧互動、真心話與大型社死挑戰。" +
-          " <strong>未滿 18 歲請勿進入。</strong>";
-        adultWarningRules.innerHTML = `
-          <div>• 所有參與者都必須已滿 18 歲，並且自願參加。</div>
-          <div>• 任何人都可以拒絕回答不想公開的真心話，也不需要解釋原因。</div>
-          <div>• 不想回答或不想參與某個互動時，可以改做 10 秒社死熱舞或直接換題。</div>
-          <div>• 所有曖昧或互動內容都以雙方明確同意為前提，不得強迫任何玩家配合。</div>
-        `;
-      } else {
-        adultWarningTitle.textContent = "成人限定｜《今晚聽誰的》進入前先確認";
-        adultWarningLead.innerHTML =
-          "《今晚聽誰的》包含 BDSM 主題的支配／服從角色扮演、口令與羞恥感挑戰。" +
-          " <strong>未滿 18 歲請勿進入。</strong>";
-        adultWarningRules.innerHTML = `
-          <div>• 所有參與者都必須已滿 18 歲，並且自願參加。</div>
-          <div>• 任何人都可以隨時拒絕題目、停止角色扮演或改做替代挑戰。</div>
-          <div>• 建議開局前共同約定安全詞；一旦有人說出安全詞，所有互動立即停止。</div>
-          <div>• 本預設不需要也不鼓勵窒息、危險束縛、疼痛升級、脫衣或未經同意的身體接觸。</div>
-        `;
-      }
-
-      adultWarningOverlay.classList.remove("hidden");
-    }
-
-    function closeAdultWarning() {
-      adultWarningOverlay.classList.add("hidden");
-      adultAgeConsentCheck.checked = false;
-      adultWarningConfirmBtn.disabled = true;
-      pendingAdultPreset = null;
     }
 
     // ============================================================
@@ -3113,6 +3007,112 @@
 
       showOnlyScreen(setupScreen);
     }
+
+
+    // ========================================
+    // 🔐 成人玩法密碼設定
+    // 想修改密碼，只需要修改下面這一行
+    // ========================================
+    const ADULT_GAME_PASSWORD = "noescape18";
+
+    let pendingPasswordPreset = null;
+
+    function isAdultPresetPasswordValid(password) {
+      return password === ADULT_GAME_PASSWORD;
+    }
+
+    function openAdultPassword(mode) {
+      pendingPasswordPreset = mode;
+      adultPasswordInput.value = "";
+      adultPasswordError.textContent = "";
+      adultPasswordUnlockBtn.disabled = false;
+
+      if (mode === "forReal") {
+        adultPasswordTitle.textContent = "🔐《屁屁大挑戰》已上鎖";
+        adultPasswordLead.textContent = "先輸入成人玩法密碼，正確後才能進入 18+ 確認。";
+      } else {
+        adultPasswordTitle.textContent = "🔐《今晚聽誰的》已上鎖";
+        adultPasswordLead.textContent = "先輸入成人玩法密碼，正確後才能進入 18+ 確認。";
+      }
+
+      adultPasswordOverlay.classList.remove("hidden");
+      setTimeout(() => adultPasswordInput.focus(), 80);
+    }
+
+    function closeAdultPassword() {
+      adultPasswordOverlay.classList.add("hidden");
+      adultPasswordInput.value = "";
+      adultPasswordError.textContent = "";
+      adultPasswordUnlockBtn.disabled = false;
+      pendingPasswordPreset = null;
+    }
+
+    function unlockAdultPreset() {
+      const password = adultPasswordInput.value;
+      if (!password) {
+        adultPasswordError.textContent = "先輸入密碼才能解鎖。😈";
+        adultPasswordInput.focus();
+        return;
+      }
+
+      adultPasswordUnlockBtn.disabled = true;
+      adultPasswordError.textContent = "正在確認密碼…";
+      const isValid = isAdultPresetPasswordValid(password);
+
+      if (!isValid) {
+        adultPasswordUnlockBtn.disabled = false;
+        adultPasswordInput.value = "";
+        adultPasswordError.textContent = "密碼不對，這扇門還不讓你進。😈";
+        adultPasswordInput.focus();
+        return;
+      }
+
+      const preset = pendingPasswordPreset;
+      closeAdultPassword();
+      openAdultWarning(preset);
+    }
+
+    let pendingAdultPreset = null;
+
+    function openAdultWarning(mode) {
+      pendingAdultPreset = mode;
+      adultAgeConsentCheck.checked = false;
+      adultWarningConfirmBtn.disabled = true;
+
+      if (mode === "forReal") {
+        adultWarningTitle.textContent = "成人限定｜《屁屁大挑戰》進入前先確認";
+        adultWarningLead.innerHTML =
+          "《屁屁大挑戰》包含曖昧互動、真心話與大型社死挑戰。" +
+          " <strong>未滿 18 歲請勿進入。</strong>";
+        adultWarningRules.innerHTML = `
+          <div>• 所有參與者都必須已滿 18 歲，並且自願參加。</div>
+          <div>• 任何人都可以拒絕回答不想公開的真心話，也不需要解釋原因。</div>
+          <div>• 不想回答或不想參與某個互動時，可以改做 10 秒社死熱舞或直接換題。</div>
+          <div>• 所有曖昧或互動內容都以雙方明確同意為前提，不得強迫任何玩家配合。</div>
+        `;
+      } else {
+        adultWarningTitle.textContent = "成人限定｜《今晚聽誰的》進入前先確認";
+        adultWarningLead.innerHTML =
+          "《今晚聽誰的》包含 BDSM 主題的支配／服從角色扮演、口令與羞恥感挑戰。" +
+          " <strong>未滿 18 歲請勿進入。</strong>";
+        adultWarningRules.innerHTML = `
+          <div>• 所有參與者都必須已滿 18 歲，並且自願參加。</div>
+          <div>• 任何人都可以隨時拒絕題目、停止角色扮演或改做替代挑戰。</div>
+          <div>• 建議開局前共同約定安全詞；一旦有人說出安全詞，所有互動立即停止。</div>
+          <div>• 本預設不需要也不鼓勵窒息、危險束縛、疼痛升級、脫衣或未經同意的身體接觸。</div>
+        `;
+      }
+
+      adultWarningOverlay.classList.remove("hidden");
+    }
+
+    function closeAdultWarning() {
+      adultWarningOverlay.classList.add("hidden");
+      adultAgeConsentCheck.checked = false;
+      adultWarningConfirmBtn.disabled = true;
+      pendingAdultPreset = null;
+    }
+
 
     // =========================
     // LOCAL SAVE SYSTEM
